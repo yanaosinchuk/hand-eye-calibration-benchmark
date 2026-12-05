@@ -9,6 +9,12 @@
 \usepackage{graphicx}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\hypersetup{
+  pdftitle={Comparing OpenCV Hand-Eye Calibration Methods for AX = XB Using Both Synthetic and Experimental Data},
+  pdfauthor={Yana Osinchuk},
+  pdfsubject={Synthetic and experimental comparison of five OpenCV hand-eye calibration methods}
+}
 \graphicspath{{figures/}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.8em}
@@ -34,11 +40,11 @@
 \vspace{1.5cm}
 {\large\bfseries Bachelor's Thesis\\Bachelor's program in Applied Mathematics\par}
 \vspace{1.5cm}
-{\huge\bfseries Experimental Comparison of Hand--Eye Calibration Methods for a Laboratory Robot\par}
+{\huge\bfseries Comparing OpenCV Hand--Eye Calibration Methods for $AX=XB$ Using Both Synthetic and Experimental Data\par}
 \vspace{2cm}
 {\Large Yana Osinchuk\par}
 \vspace{1cm}
-{\Large October 2026\par}
+{\Large December 2026\par}
 \vfill
 \begin{flushleft}
 Supervisor\\Prof.\ Dr.\ Thomas Maerz
@@ -56,21 +62,22 @@ Yana Osinchuk
 \clearpage
 \section*{Summary}
 \addcontentsline{toc}{section}{Summary}
-This thesis compares the five hand--eye calibration methods implemented in OpenCV 4.12.0: Tsai--Lenz, Park--Martin, Horaud--Dornaika, Andreff--Horaud--Espiau and Daniilidis. The theoretical discussion is restricted to their formulations and implementation differences. The experiments use a fixed camera and a target attached to the robot's tool frame. Robot poses are inverted before calling OpenCV's standard hand--eye interface. \cite{opencv,opencvsource}
+This thesis compares the five hand--eye calibration implementations in OpenCV: Tsai--Lenz, Park--Martin, Horaud--Dornaika, Andreff--Horaud--Espiau and Daniilidis. The camera is stationary and the target moves with the robot's tool frame. The objective is to estimate the camera-to-base transformation and to understand when a numerically valid calibration is also useful. The theoretical framework follows the OpenCV 4.12.0 implementations. \cite{opencv,opencvsource}
 
-Two controlled synthetic models perturb either complete poses or image coordinates followed by perspective-n-point estimation. They vary acquisition count, orientation diversity and noise, using 100 seeded trials per condition. A further simulation projects the target along 20 recorded DENSO robot poses. Together these comparisons contain 33,000 synthetic method attempts. Real-image validation fits the complete calibration chain on all but one observation and predicts each of 15 June and 18 July images, giving 165 method-specific held-out predictions. All published condition summaries were reproduced with the pinned numerical dependencies. \cite{experimentcode}
+Two controlled simulations vary pose count, orientation diversity and either pose-space or pixel-space noise. A third simulation projects a checkerboard along 20 recorded DENSO robot poses. Each condition uses 100 seeded trials and identical observations across methods. Together, the synthetic experiments contain 33,000 method attempts. Real-image validation fits the full prediction chain on all but one observation and predicts the omitted view, giving 165 method-specific predictions from 15 June and 18 July images. The updated laboratory analysis uses the supplied 30 November run; its 6,000 individual simulation records were checked against all 60 supplied summaries. \cite{experimentcode,laboratoryrun}
 
-At 20 poses and low noise in the trajectory replay, Daniilidis gives a median translation error of 0.962 mm. It also gives the smallest median held-out pixel RMSE in the June and July series, at 0.571 px and 1.662 px. These observations do not establish a universal ranking: the controlled nearly single-axis experiments expose large translation tails, including finite but extremely inaccurate Daniilidis estimates. Laboratory scores describe prediction consistency; no independently surveyed camera pose is available. The circular-target diagnostic supports image/robot correspondence by pose identifier but does not validate the full circular-target hand--eye transform. \cite{experimentcode,eauncertainty}
+At 20 poses and low noise, Daniilidis has a mean translation error of 1.064 mm and a median of 0.962 mm. At high noise its median is still only 4.725 mm, but its mean rises to 3436.64 mm because of a few extreme estimates. Park and Horaud have high-noise means near 5.57 mm under the same conditions. Daniilidis also gives the lowest median held-out image error in both laboratory series: 0.571 px in June and 1.662 px in July. Method choice therefore depends on typical accuracy, extreme-error risk and the evaluation metric. Laboratory predictions measure consistency, not independently surveyed absolute accuracy. The circular-target check addresses correspondence rather than a complete metric calibration. \cite{laboratoryrun,experimentcode,eauncertainty}
 
 \clearpage
 \begin{otherlanguage}{ngerman}
 \section*{Zusammenfassung}
 \addcontentsline{toc}{section}{Zusammenfassung}
-Diese Bachelorarbeit vergleicht die f\"unf in OpenCV 4.12.0 implementierten Verfahren der Hand-Auge-Kalibrierung: Tsai--Lenz, Park--Martin, Horaud--Dornaika, Andreff--Horaud--Espiau und Daniilidis. Die theoretische Darstellung beschr\"ankt sich auf ihre Formulierungen und Implementierungsunterschiede. In den Experimenten ist die Kamera fest montiert, w\"ahrend die Kalibriertafel am Werkzeugkoordinatensystem des Roboters befestigt ist. Vor dem Aufruf der OpenCV-Schnittstelle werden die Roboterposen invertiert. \cite{opencv,opencvsource}
+Diese Bachelorarbeit vergleicht die f\"unf OpenCV-Verfahren Tsai--Lenz, Park--Martin, Horaud--Dornaika, Andreff--Horaud--Espiau und Daniilidis zur Hand-Auge-Kalibrierung. Die Kamera ist fest montiert, die Kalibriertafel bewegt sich mit dem Werkzeug des Roboters. Ziel ist die Bestimmung der Kamera-zu-Basis-Transformation und die Untersuchung, wann eine numerisch g\"ultige Kalibrierung auch praktisch brauchbar ist. Der theoretische Rahmen folgt den Implementierungen in OpenCV 4.12.0. \cite{opencv,opencvsource}
 
-Zwei kontrollierte synthetische Modelle st\"oren entweder vollst\"andige Posen oder Bildkoordinaten mit anschlie\ss ender Perspective-n-Point-Sch\"atzung. Untersucht werden die Anzahl der Aufnahmen, die Vielfalt der Orientierungen und das Messrauschen mit jeweils 100 reproduzierbaren Zufallsversuchen pro Bedingung. Eine weitere Simulation projiziert die Tafel entlang von 20 aufgezeichneten DENSO-Roboterposen. Insgesamt ergeben sich 33\,000 synthetische Verfahrensauswertungen. Die Validierung realer Bilder sch\"atzt die gesamte Kalibrierungskette jeweils ohne eine Beobachtung und sagt jedes der 15 Juni- und 18 Julibilder voraus. Dies ergibt 165 verfahrensspezifische Validierungsvorhersagen. Alle ver\"offentlichten Bedingungszusammenfassungen wurden mit den festgelegten numerischen Abh\"angigkeiten reproduziert. \cite{experimentcode}
+Zwei kontrollierte Simulationen variieren Posenanzahl, Orientierungsvielfalt sowie Posen- oder Pixelrauschen. Eine dritte Simulation projiziert eine Schachbretttafel entlang von 20 aufgezeichneten DENSO-Roboterposen. Jede Bedingung umfasst 100 reproduzierbare Zufallsversuche mit identischen Beobachtungen f\"ur alle Verfahren. Insgesamt entstehen 33\,000 synthetische Verfahrensaufrufe. Die Validierung realer Bilder passt die gesamte Vorhersagekette jeweils ohne eine Beobachtung an und sagt diese anschlie\ss end voraus: 15 Juni- und 18 Julibilder ergeben 165 verfahrensspezifische Vorhersagen. Die aktualisierte Laborauswertung verwendet den bereitgestellten Lauf vom 30.~November; seine 6\,000 Simulationseintr\"age wurden gegen alle 60 bereitgestellten Zusammenfassungen gepr\"uft. \cite{experimentcode,laboratoryrun}
 
-Bei 20 Posen und geringem Rauschen erreicht Daniilidis in der Trajektoriensimulation einen medianen Translationsfehler von 0,962 mm. Das Verfahren liefert auch die kleinste mediane Pixel-RMSE der zur\"uckgehaltenen Juni- und Julibilder mit 0,571 px beziehungsweise 1,662 px. Daraus folgt keine allgemeing\"ultige Rangfolge: Die kontrollierten Versuche mit nahezu einachsigen Bewegungen zeigen gro\ss e Translationsfehler in den Verteilungsr\"andern, einschlie\ss lich endlicher, aber extrem ungenauer Daniilidis-Sch\"atzungen. Die Laborwerte beschreiben die Konsistenz der Vorhersagen; eine unabh\"angig vermessene Kamerapose liegt nicht vor. Die Diagnose der Kreistafel unterst\"utzt eine Zuordnung \"uber Posenkennungen, validiert jedoch nicht die vollst\"andige Hand-Auge-Transformation dieser Tafel. \cite{experimentcode,eauncertainty}
+Bei 20 Posen und geringem Rauschen erreicht Daniilidis einen mittleren Translationsfehler von 1,064 mm und einen Median von 0,962 mm. Bei starkem Rauschen bleibt der Median bei 4,725 mm, der Mittelwert steigt jedoch durch wenige extreme Sch\"atzungen auf 3436,64 mm. Park und Horaud erreichen unter denselben Bedingungen Mittelwerte um 5,57 mm. Daniilidis liefert au\ss erdem die kleinste mediane Bildvorhersageabweichung beider Laborserien: 0,571 px im Juni und 1,662 px im Juli. Die Verfahrenswahl h\"angt somit von typischer Genauigkeit, Extremfehlerrisiko und Bewertungsmetrik ab. Laborvorhersagen beschreiben Konsistenz, keine unabh\"angig vermessene absolute Genauigkeit. Die Kreistafeldiagnose untersucht die Zuordnung, nicht eine vollst\"andige metrische Kalibrierung. \cite{laboratoryrun,experimentcode,eauncertainty}
+
 \end{otherlanguage}
 
 \clearpage
@@ -292,6 +299,15 @@ Daniilidis & Full pose equation in unit dual quaternions & Decoded from the coup
 
 \clearpage
 \section{Simulation Design and Implementation}\label{sec:simulation}
+\subsection{Purpose and experimental sequence}
+\begin{quote}
+\enquote{The purpose of computing is insight, not numbers.}\\
+--- Richard W. Hamming, \emph{The Art of Computing for Scientists and Engineers}, p.~8. \cite{hamming1962}
+\end{quote}
+A table of small errors is useful only if we understand what generated them and what they leave out. The experiments therefore answer three separate questions: whether the implementations recover a known transformation, how they respond to controlled measurement noise, and whether a calibration predicts laboratory observations that were excluded from fitting. Synthetic recovery and real-image prediction are complementary tests, not interchangeable claims of accuracy.
+
+The generic benchmark starts with chosen camera and mount transformations, generates paired poses and adds noise. The laboratory replay starts with recorded robot motions, fits a nominal camera and mount, then generates new ideal image points. Finally, the real-image test leaves one observation out and predicts it from the remaining observations. Every comparison uses the same inputs for all five methods within a trial. The controlled benchmarks use the archived 4.12.0 reference record; the updated laboratory tables use the separately preserved 30 November output record. \cite{experimentcode,laboratoryrun}
+
 \subsection{Implemented scope and coordinate convention}
 The numerical simulation models a stationary camera and a target rigidly attached to the robot's tool centre point (TCP). It represents poses, target feature coordinates and image projections; it does not model motors, joint limits, collision avoidance, robot reachability, image rasterisation or the success of detecting a rendered pattern. In the pixel model, the synthetic observations are already identified image-feature coordinates. These are explicit implementation choices in \code{benchmark.py} and \code{laboratory.py}. \cite{experimentcode}
 
@@ -361,10 +377,19 @@ e_R&=\frac{180}{\pi}\operatorname{atan2}\!\left(
 \operatorname{tr}(\Delta R)-1\right),\label{eq:rotation-error}\\
 e_t&=\|\widehat t-t_\star\|_2.\label{eq:translation-error}
 \end{align}
-The angle and translation error are reported separately in degrees and millimetres. Summaries contain the median and 95th percentile of valid estimates and the number of rejected outputs. Large finite errors remain in the distributions. A low median with a large tail or many rejected outputs is therefore interpreted cautiously. The metrics and aggregation are defined by the experiment code; agreement with an independent reference is distinguished from internal consistency. \cite{experimentcode,eauncertainty}
+The angle and translation error are reported separately in degrees and millimetres. Medians describe typical accepted results; the 95th percentile describes the upper part of the observed error distribution. Neither statistic is a confidence interval or a guarantee on future measurements. Rejected outputs are counted separately, while large finite errors remain in the data. \cite{experimentcode,laboratoryrun}
+
+For the laboratory replay, trial-level records also permit the arithmetic mean and maximum translation error:
+\begin{equation}\label{eq:mean-error}
+\overline e_t=\frac{1}{n_{\rm valid}}\sum_{k\in\mathcal V} e_t^{(k)},
+\qquad e_{t,\max}=\max_{k\in\mathcal V}e_t^{(k)},
+\end{equation}
+where $\mathcal V$ contains the accepted estimates. A mean reacts to the magnitude of an extreme error even if fewer than five percent of trials are affected; a median and even $p_{95}$ can conceal that magnitude. No clipping, trimming or replacement of outliers is applied. All 100 estimates per replay condition were accepted in the supplied run, so these means use all attempts. The published mean tables concern the recorded-trajectory replay, not an average across the different generic orientation profiles. \cite{laboratoryrun}
 
 \clearpage
 \section{Laboratory Processing and Trajectory Replay}\label{sec:laboratory}
+Rodney Brooks insisted on testing systems with real sensing and action, warning: \enquote{Anything less provides a candidate with which we can delude ourselves.} \cite[Sec.~1]{brooks1991} The warning is a useful counterweight to an attractive simulation plot. Here the synthetic tests make errors measurable against a known reference, while held-out photographs ask whether the complete calibration chain explains observations outside its training set.
+
 \subsection{Archive, hardware records and data audit}
 The supplied \code{Data4Osinchuk.zip} contains June and July 2024 acquisitions, robot pose tables, acquisition journals, a MATLAB orientation-conversion example and robot project files. The present paired-image analysis uses the 21 June checkerboard series and the 3 July OpenCV checkerboard series. The second June folder duplicates the images and pose table. The 9 July journal describes another setup but supplies no corresponding image series in this archive. \cite{laboratoryarchive}
 
@@ -381,14 +406,19 @@ Pixel pitch & Not established for this analysis & Not established for this analy
 \end{table}
 The July camera model number is not documented by the inspected journal. Image DPI metadata is not treated as sensor pixel pitch. A filename in the June archive refers to an IDS UI214x data sheet, but the experiments do not require a physical pixel-pitch assumption. The replay uses fitted intrinsics and the original image dimensions, rather than the generic synthetic camera's $K$. \cite{laboratoryarchive,experimentcode}
 
-Eight entries in the June ODS table exceed 10,000 in magnitude. The parser divides them by 1,000, treating them as missing decimal separators. Table~\ref{tab:corrections} records every input and used value. These are explicit inferred corrections, not independent measurements. July images P47 and P48 have identical PNG bytes paired with different robot poses; both are excluded from real-image calibration and scoring. The 20 logged robot poses are retained for synthetic replay, where image observations are generated afresh. \cite{laboratoryarchive,experimentcode}
+Eight entries in the June ODS table exceed 10,000 in magnitude. The parser divides them by 1,000, treating them as missing decimal separators. Table~\ref{tab:corrections} records every input and used value. These are explicit inferred corrections, not independent measurements. The threshold 10,000 selects suspicious entries; 1,000 is the divisor. Four position components and four angle components are changed across seven of the 15 poses. Neither the threshold nor the divisor follows from hand--eye theory. The original controller records or numeric cell values must confirm the intended decimal interpretation; the favourable June scores are conditional on that interpretation. July images P47 and P48 have identical PNG bytes paired with different robot poses; both are excluded from real-image calibration and scoring. The 20 logged robot poses are retained for synthetic replay, where image observations are generated afresh. \cite{laboratoryarchive,experimentcode}
+
+\subsection{From observations to an experiment}
+The processing has six steps. First, \code{read_series} pairs each image with its robot record and detects target features. Second, \code{camera_fit} estimates intrinsics, distortion and target poses. Third, \code{solve_handeye} estimates the camera-to-base transformation, and \code{mount_pose} estimates the rigid attachment of the target to the tool. Fourth, \code{validate} repeats the fitting with one observation excluded and scores its prediction. Fifth, \code{run} builds ideal observations along the recorded trajectory, adds controlled noise and repeats the five-method comparison. Finally, the raw rows and summaries are saved separately, so a good median cannot hide a bad individual estimate. \cite{experimentcode,laboratoryrun}
+
+The shared geometry is $G_iM=YC_i$: the tool pose $G_i$ and mount $M$ locate the target in the base frame, while the camera pose $Y$ and observed target pose $C_i$ locate the same target by a second route. The mount is necessary because the robot reports the tool frame, not the target frame. Projection is necessary because a photograph records pixels, not a three-dimensional transformation. \cite{opencv,experimentcode}
 
 \subsection{Feature detection, camera fit and target pose}
-The laboratory target contains $11\times8=88$ inner corners at 12 mm spacing. Each grayscale image is reduced to approximately one third of its original dimensions for \code{findChessboardCorners}. Detected coordinates are scaled separately in the horizontal and vertical directions back to the original image, then refined with \code{cornerSubPix} on the full-resolution image. The pose identifier determines the photograph/robot correspondence. Missing checkerboard detection currently raises an exception. \cite{experimentcode,opencv}
+The implemented laboratory model assumes $11\times8=88$ inner corners at 12 mm spacing. These are configuration inputs, not quantities inferred automatically by calibration. The pattern count and physical spacing must be confirmed against the actual target; an incorrect spacing changes the translation scale even if image reprojection errors are small. Each grayscale image is reduced to approximately one third of its original dimensions for \code{findChessboardCorners}. Detected coordinates are scaled separately in the horizontal and vertical directions back to the original image, then refined with \code{cornerSubPix} on the full-resolution image. The pose identifier determines the photograph/robot correspondence. Missing checkerboard detection currently raises an exception. \cite{experimentcode,opencv}
 
 Robot translations are used in millimetres and robot angles in degrees are converted to $R_zR_yR_x$, following the supplied MATLAB file. \code{calibrateCamera} fits $K$, five distortion coefficients and per-image target poses from the selected views. \code{solvePnP} estimates the target pose in a further image with these intrinsics and distortion held fixed. This intrinsic calibration stage is separate from the hand--eye solver. \cite{laboratoryarchive,opencv}
 
-A full 18-view July fit gives $f_x=3750.4753$ px, $f_y=3753.0608$ px, $c_x=2084.7054$ px and $c_y=1499.0962$ px. Its distortion coefficients are approximately $(-0.09279,0.24399,0.001827,0.0003435,-0.02623)$. Its training reprojection RMS is 0.1340 px. These values parameterise the nominal replay only; the held-out evaluation below refits the intrinsic model within every training fold. The unrounded values and nominal transforms are recorded in \code{results/thesis/geometry_metadata.json}. \cite{experimentcode}
+A full 18-view July fit gives $f_x=3750.4753$ px, $f_y=3753.0608$ px, $c_x=2084.7054$ px and $c_y=1499.0962$ px. Its distortion coefficients are approximately $(-0.09279,0.24399,0.001827,0.0003435,-0.02623)$. Its training reprojection RMS is 0.1340 px. These values parameterise the nominal replay only; the held-out evaluation below refits the intrinsic model within every training fold. The unrounded values and nominal transforms are recorded in \path{results/laboratory_2026-11-30/geometry_metadata.json}. \cite{experimentcode}
 
 \subsection{Fixed-mount estimate and held-out prediction}\label{sec:held-out}
 For a camera estimate $\widehat Y$, each training observation implies a target-to-TCP mount
@@ -446,42 +476,80 @@ Figure~\ref{fig:controlled} shows the effect of pose count and orientation profi
 The nearly single-axis conditions also show why medians and validity counts are insufficient alone. Daniilidis has median translation errors of about 213.5 mm and 184.7 mm at high noise with 32 poses, but its 95th-percentile errors reach about 60.3 m and 51.7 m in the pose and pixel models. These finite outputs satisfy the wrapper's rigid-transform checks and are retained as large errors. The trajectory-replay median advantage reported next must therefore not be generalised into a universal robustness claim. \cite{experimentcode}
 
 \subsection{Recorded-trajectory simulation}
-All 60 replay summary rows were reproduced exactly. Table~\ref{tab:replay-low} gives the 20-pose low-noise condition. Daniilidis has the smallest median translation error, 0.962 mm, while Horaud has the smallest median angle, approximately $0.1051^\circ$, closely followed by Park. Andreff gives a larger median translation error of 1.786 mm. No outputs are rejected in any of the recorded replay conditions. The complete replay summaries are in Appendix~\ref{app:replay}. \cite{experimentcode}
+The supplied run contains all 6,000 expected seed-42 records, with no duplicate trial/condition/method keys. Every output has status \code{ok} and finite errors. Recomputing each median, 95th percentile and failure count from the individual rows agrees with all 60 supplied summaries. This establishes internal agreement of the output files; it is not a new physical acquisition or a rerun of the original photographs. \cite{laboratoryrun}
+
+Table~\ref{tab:replay-low} shows the familiar low-noise result at 20 poses. Daniilidis has the lowest median translation error, 0.962 mm; Horaud has the lowest median angle, about $0.1051^\circ$, closely followed by Park. The mean adds a second view: at the same noise level, Daniilidis also has the smallest mean translation error for all four pose counts (Table~\ref{tab:replay-means-low}). \cite{laboratoryrun}
 
 \input{generated/replay_low.tex}
+\input{generated/replay_means_low.tex}
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{comparison.pdf}
-\caption{Top and middle: low-noise trajectory-replay medians versus acquisition count. Bottom: median held-out pixel RMSE for the June and July series. The image-validation scores and synthetic pose errors have different reference meanings.}
+\caption{Top and middle: low-noise trajectory-replay medians versus acquisition count. Bottom: median held-out pixel RMSE for the June and July series. Image-validation scores and synthetic pose errors have different reference meanings.}
 \label{fig:comparison}
 \end{figure}
 
-Figure~\ref{fig:comparison} records the pose-count trend on this trajectory. Increasing the number of observations reduces the plotted low-noise median errors. The trajectory, nominal camera, mount and intrinsic model are fixed throughout; these trials do not sample independent camera installations or physical acquisitions. \cite{experimentcode}
+At high noise, the mean changes the practical ranking. At 20 poses, Park and Horaud have mean translation errors of 5.566 mm and 5.570 mm. Tsai has 7.571 mm and Andreff 9.021 mm. Daniilidis has a lower median than either Park or Horaud, but its mean is 3436.64 mm. Thus the method with the best typical position error is not the method with the smallest arithmetic mean error. \cite{laboratoryrun}
+
+\input{generated/replay_means_high.tex}
+
+The explanation is visible in the individual records. Four of the 100 high-noise, 20-pose Daniilidis estimates exceed 100 mm. The largest error is 181\,775 mm, approximately 182 m, at trial index 97. All four estimates pass the wrapper's finite-value and rotation checks. The median is 4.725 mm and $p_{95}$ is 11.479 mm: both can look reassuring while the worst few results remain unusable. Table~\ref{tab:replay-outliers} retains these extremes for every pose count. The 100 mm threshold simply makes the tail visible; it is not a stated engineering tolerance. \cite{laboratoryrun}
+
+\input{generated/replay_outliers.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{replay_tail_risk.pdf}
+\caption{High-noise replay: medians and arithmetic means of the same 100 trials per method and pose count. Both panels share a logarithmic error scale. Finite extreme Daniilidis estimates are retained, so its mean is much larger than its median.}
+\label{fig:replay-tails}
+\end{figure}
+
+The exact replay conditions have mean translation errors below 0.001 mm for every method and pose count. Their small nonzero values include numerical projection and PnP effects and finite-precision feature coordinates. They are numerical recovery checks, not a claim of micrometre-level laboratory accuracy. Increasing pose count improves the reported low-noise means for all methods, but it does not eliminate the high-noise Daniilidis extremes. The fixed trajectory and camera are reused across trials; repeated permutations and noise draws are not independent physical installations. \cite{laboratoryrun}
+
+
 
 \subsection{Held-out laboratory predictions}
-The recomputed 15-view June and 18-view July validations reproduce all ten published method/series summary rows, including their medians and 95th percentiles. Daniilidis gives the smallest median pixel RMSE in both series: 0.571 px in June and 1.662 px in July. Park and Horaud have almost identical July pose-space medians. Andreff's July median pixel RMSE is 11.386 px, although its median angular disagreement is comparable to the other methods. This illustrates the value of retaining both image and pose-space scores. \cite{experimentcode}
+The supplied files contain 75 June predictions and 90 July predictions: one for each method and held-out view. Daniilidis has the smallest median image error in both series: 0.571 px in June and 1.662 px in July. Its median June translation disagreement is 0.212 mm. In July, Park and Horaud have the smallest median translation disagreements, approximately 0.559 mm and 0.558 mm, with median angles near $0.124^\circ$. Andreff's July median image error is 11.386 px and its median translation disagreement is 1.829 mm. A similar angular median therefore does not imply similar image prediction. \cite{laboratoryrun}
 
 \input{generated/real_results.tex}
 
-The image score includes camera intrinsics, distortion, target-pose estimation, the hand--eye estimate and the fixed-mount reference. It is not an isolated measurement of one solver's absolute camera-pose error. The two series use different camera records, optics, image sizes and observations; their difference cannot be attributed to the solver alone. Small median differences are not accompanied here by an inferential test based on independent acquisitions. \cite{experimentcode,eauncertainty}
+These scores include intrinsics, distortion, target-pose estimation, hand--eye estimation and the fitted mount. They measure consistency of the complete chain, not an isolated solver's absolute camera-pose accuracy. The two series use different camera records, optics, image sizes and observations; their differences cannot be attributed to the solver alone. The training folds overlap, and small differences such as those between Park and Horaud do not establish a statistically significant ranking. The June results also depend on the eight inferred table corrections. \cite{laboratoryrun,eauncertainty}
+
+
 
 \subsection{Circular target and interpretation of correspondence}\label{sec:circle-results}
 For the nine detected circular grids, pose-ID pairing gives a median relative-angle discrepancy of $0.077^\circ$ and a maximum of $0.383^\circ$. The current script's post-detection row-order baseline gives $13.989^\circ$ and $60.897^\circ$. Pairing the 11 raw image entries to robot rows before discarding the two failed detections instead gives a median of $12.997^\circ$ and maximum of $46.441^\circ$. The baseline construction changes the numerical comparison; the low pose-ID discrepancy remains unchanged. \cite{experimentcode}
 
 These results support using the identifiers P40, P42, P48, P49, P51, P52, P56, P57 and P59 for the detected views. They do not validate circle spacing, metric translation, a complete circular-target calibration, or the cause of a historical failure for which the original processing configuration is unavailable. The circular diagnostic is therefore reported separately from the checkerboard validation. \cite{experimentcode}
 
-\subsection{Verification record and reproducibility limits}
-The reproduced record comprises 27,000 controlled synthetic attempts, 6,000 trajectory-replay attempts and 165 held-out image predictions. The 270 controlled summary rows, 60 replay rows and ten held-out summary rows matched the published numerical values. An additional exact 32-pose diverse sample recovered the synthetic camera with all five methods; the largest angle error in that check was approximately $3.46\times10^{-12}$ degrees and the largest translation error $2.43\times10^{-11}$ mm. The exact coordinate-loop residual was below $2.28\times10^{-13}$ mm. These are numerical checks for the recorded configurations, not proofs of correctness for every input. \cite{experimentcode}
+\subsection{What to choose, and under which conditions}
+For the present recorded trajectory, Park or Horaud is the preferred starting point when high-noise mean position error, orientation accuracy and exposure to extreme errors matter together. Their differences are too small here to justify a strong preference between them. Daniilidis is attractive for low-noise position accuracy and for the lowest median laboratory image error, but its high-noise replay means rule out treating it as an unchecked default. A formally valid matrix is not a certificate of a useful calibration. \cite{laboratoryrun}
 
-The repository records source code, pinned numerical dependencies, condition summaries, per-view held-out scores, inferred June corrections and the nominal replay geometry. \code{scripts/build_paper_results.py} rebuilds the printed tables and figures from those recorded outputs; it does not rerun calibration. Trial-level synthetic files are regenerated by the documented commands. Full image processing requires the separately supplied archive. Known limitations include absent robot reachability checks, unmodelled detector failures in synthetic data, unconfirmed physical pixel pitch, the unfinished row-order diagnostic handling and missing per-fold failure recording in real validation. There is no automated regression-test suite or CI workflow for the numerical pipeline in this revision. \cite{experimentcode}
+The controlled tests add a different warning. Tsai's internal motion filtering rejects many narrow-rotation datasets, so it is a poor default when rotations are small. Andreff is less competitive for position and July image prediction in the present record, although that does not make it universally unsuitable. With nearly single-axis motion and substantial noise, changing the acquisition geometry is more defensible than declaring any solver reliable from its median alone. These recommendations are limited to the tested implementations, trajectories and perturbation models. \cite{experimentcode,opencvsource,laboratoryrun}
+
+\subsection{Verification record and reproducibility limits}
+The archived reference record contains 27,000 controlled attempts, 6,000 replay attempts and 165 held-out predictions. Its earlier rerun checks are documented in \code{docs/reproducibility-check.md}. This revision preserves that record in \code{results/thesis/} and uses the separately stored 30 November files for the updated replay and laboratory tables. Small numerical differences between the runs are not silently combined. \cite{experimentcode,laboratoryrun}
+
+The current audit recomputes all 60 replay summaries from 6,000 raw rows, calculates means and maxima, and rebuilds ten method/series summaries from all 165 supplied held-out rows. The supplied output files record seed 42 and trial counts, but not exact Python, NumPy or OpenCV versions; their runtime must not be retrospectively labelled as independently verified. The pinned 4.12.0 reference environment remains the specification for reproduction commands. Source-file changes in the local run added folder access and progress output, but an exact local source snapshot was not supplied. \cite{laboratoryrun}
+
+\code{scripts/build_paper_results.py} audits and formats existing records; it does not rerun calibration. The raw replay rows, their supplied summaries, derived statistics and source hashes are now retained together. Reprocessing real photographs still requires the separate archive. Physical target spacing, the inferred June corrections and an independent camera-pose reference remain unresolved validation tasks. Synthetic data do not model robot reachability, image rasterisation, feature-detection failures, correlated errors or systematic robot bias. The real-validation loop aborts on a solver exception rather than recording a failed fold. \cite{experimentcode,laboratoryrun}
+
+
 
 \clearpage
 \section{Conclusion}\label{sec:conclusion}
-The completed study compares the five OpenCV methods through two controlled observation models, a recorded-trajectory simulation and held-out laboratory image prediction. The theoretical account is restricted to the evaluated solver formulations. The implementation uses consistent eye-to-hand frame directions and separates known-reference simulation errors from real-image prediction consistency. \cite{experimentcode,opencv}
+This work set out to compare five OpenCV implementations of the same calibration equation, $AX=XB$, using both synthetic and experimental data. The main contribution is a traceable route from paired robot/image observations to a method comparison: controlled simulations isolate motion geometry and noise, recorded-trajectory replay supplies a known synthetic reference, and held-out images test the complete prediction chain on observations excluded from fitting. The three experiments answer related but different questions. \cite{experimentcode,laboratoryrun}
 
-Daniilidis gives the smallest median translation error in the reported 20-pose low-noise replay and the smallest median held-out pixel RMSE in both laboratory series. Park and Horaud give similar behaviour in several controlled and July validation conditions. These findings depend on the tested data and metric: the nearly single-axis experiments expose large finite errors and heavy tails, and narrow rotations can trigger OpenCV's internal Tsai rejection. Reporting distributions and failures is consequently essential to interpreting the comparison. \cite{experimentcode,opencvsource}
+The first conclusion is that acquisition geometry matters. Diverse rotations yield substantially smaller errors than nearly single-axis motion in the controlled experiments. Small rotations can also trigger the Tsai implementation's internal pair rejection. More observations help several reported conditions, but cannot be assumed to rescue an uninformative motion pattern or prevent every unstable estimate. Pose count should therefore be considered together with orientation diversity. \cite{experimentcode,opencvsource}
 
-The circular-target rotation check supports pose-ID correspondence among the detected views. A complete metric circular-target calibration and an independent laboratory camera-pose reference have not been established. The results support conclusions about the implemented numerical scenarios and prediction consistency of the available recordings; they do not establish absolute physical accuracy or a universally superior method. \cite{experimentcode,eauncertainty}
+The second conclusion is that there is no useful ranking without a stated metric. Daniilidis has the lowest mean position error in all four low-noise replay conditions and the lowest median laboratory image error in both series. These are genuine advantages within those tests. At 20 poses and high noise, however, its 4.725 mm median coexists with a 3436.64 mm mean and a maximum near 182 m. Park and Horaud give means near 5.57 mm in the same condition and almost identical orientation behaviour. For this trajectory, they are the more defensible starting point when large-error risk matters. Andreff is less competitive for the reported position and July image scores; no result proves that any method is always best or always worst. \cite{laboratoryrun}
+
+The third conclusion is methodological: an accepted solver output is not necessarily an accurate estimate. All 6,000 replay attempts returned accepted finite transformations, yet some were extremely inaccurate. Median, mean, upper percentiles, maximum and rejection count describe different aspects of performance and should be read together. In particular, a 95th percentile is not a bound on the worst five percent. Reporting only the most favourable statistic would change the practical recommendation. \cite{laboratoryrun}
+
+The experimental results support prediction consistency rather than independently measured absolute accuracy. The June and July folds use training-only intrinsics and calibration parameters, but their pose reference is image-based PnP and the folds share observations. The inferred June decimal corrections and the assumed checkerboard geometry need confirmation. The circular-target angle check supports pose-ID correspondence among detected views, but it neither establishes metric translation nor identifies a unique cause of the historical calibration difficulty. \cite{laboratoryrun,experimentcode,eauncertainty}
+
+The next steps are consequently concrete: confirm the target geometry and controller records; obtain an independent physical camera-to-base reference; collect new acquisitions with diverse orientations; and assess calibration rejection rules on separate data before deploying them. Reprojection and workspace checks are candidates for such rules, not validations already demonstrated here. Testing correlated and systematic errors would also make the simulation closer to laboratory use. The goal is a calibration that predicts new observations and remains dependable when measurements are imperfect, rather than a solver that merely returns a plausible matrix.
+
+
 
 \clearpage
 \appendix
@@ -532,15 +600,15 @@ Each row represents 100 attempts. Angular errors are in degrees and translation 
 
 \clearpage
 \section{Complete Recorded-Trajectory Summaries}\label{app:replay}
-These are the 60 rows in \code{results/thesis/summary.csv}, rounded for printing. The nominal geometry is fixed across the repeated trials. \cite{experimentcode}
+These are the 60 supplied condition summaries in \path{results/laboratory_2026-11-30/summary.csv}, rounded for printing. They are checked against the 6,000 raw \code{simulation.csv} rows. Arithmetic means, maxima and illustrative large-error counts are additionally recorded in \code{summary_statistics.csv}; mean position errors and Daniilidis extremes are printed in Section~\ref{sec:results}. The nominal geometry is fixed across trials. \cite{laboratoryrun}
 \input{generated/replay_all.tex}
 
 \clearpage
 \section{Data Corrections and Reproduction}\label{app:reproduction}
 \input{generated/june_corrections.tex}
-The correction table preserves the inferred data edits used in every June fold. The journal, original table and duplicate-image issue are described in Section~\ref{sec:laboratory}. \cite{laboratoryarchive,experimentcode}
+The correction table preserves the inferred data edits used in every June fold of the supplied run. The journal, original table and duplicate-image issue are described in Section~\ref{sec:laboratory}. These edits still require confirmation against controller records. \cite{laboratoryarchive,laboratoryrun}
 
-The nominal replay transforms $Y_\star$ (camera to base) and $M_\star$ (target to TCP) are printed to six decimal places, with translations in millimetres. They define the synthetic reference; unrounded entries are in the geometry metadata. \cite{experimentcode}
+The nominal replay transforms $Y_\star$ (camera to base) and $M_\star$ (target to TCP) are printed to six decimal places, with translations in millimetres. They define the synthetic reference; unrounded entries from the supplied geometry file are in the geometry metadata. \cite{laboratoryrun}
 \input{generated/nominal_geometry.tex}
 
 From the repository root, these commands use 100 trials and seed 42. The image archive is needed for the laboratory rerun; the committed tables and figures permit a standalone LaTeX build. \cite{experimentcode}

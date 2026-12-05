@@ -1,0 +1,21 @@
+{
+  "received_date": "2026-11-30",
+  "kind": "User-supplied completed laboratory run; not a new calibration rerun",
+  "seed": 42,
+  "trials_per_condition": 100,
+  "runtime": {
+    "python": "not recorded in supplied outputs",
+    "numpy": "not recorded in supplied outputs",
+    "opencv": "not recorded in supplied outputs"
+  },
+  "source_context": "Laboratory code in the conversation added folder/ZIP access and progress messages; numerical formulas follow the repository implementation. No exact source-file snapshot accompanied these outputs.",
+  "older_record": "results/thesis preserves the older reference run; do not combine rows from the two runs.",
+  "source_sha256": {
+    "simulation.csv": "212c3261d4110d531b26e1a3de83a2338f9a66e4bd817daa90d45a8303cb4a71",
+    "summary.csv": "58a2e470e386d27da1173b6fe781c25a4bf5fd1dbf4e317dce6882f82574e4fc",
+    "held_out.csv": "edd0e7679718530fdfb1a2209896ab6068ab8720dfa6215e9ded2114c4d85b08",
+    "june_held_out.csv": "2c15cd872bc04c6bff1a8948745232748898162ad5cabc2f4682e7203d6a16a5",
+    "june_corrections.csv": "6a8fb84efe7f0b022084d35a2e21b7d3f5274c29281d4338fb1feae2f7812243",
+    "geometry.npz": "757607d4617c852a68a677fdc6b40fd3aff6596823c64b9105fe8bcd69afcbfb"
+  }
+}

@@ -1,6 +1,6 @@
 # Manuscript source and result provenance
 
-The manuscript retains the original introduction, title-page presentation, Latin Modern typography, default article page layout, paragraph spacing and thesis structure. Every main chapter and appendix starts on a fresh page. The five OpenCV hand-eye methods form the shortened theoretical framework. General matrix algebra, basic coordinate tutorials, worked foundation examples and their former 104-equation inventory have been removed. Numeric citations are generated with natbib and BibTeX (`unsrtnat`). A subsection's shared source is normally cited once in its closing paragraph; distinct sources remain beside the relevant discussion.
+The manuscript uses the requested title, Comparing OpenCV Hand-Eye Calibration Methods for AX = XB Using Both Synthetic and Experimental Data. It retains the original introduction, title-page presentation, Latin Modern typography, default article page layout, paragraph spacing and thesis structure. Every main chapter and appendix starts on a fresh page. The five OpenCV hand-eye methods form the shortened theoretical framework. General matrix algebra, basic coordinate tutorials, worked foundation examples and their former 104-equation inventory have been removed. Numeric citations are generated with natbib and BibTeX (`unsrtnat`). A subsection's shared source is normally cited once in its closing paragraph; distinct sources remain beside the relevant discussion.
 
 ## Introduction
 
@@ -24,7 +24,7 @@ The inspected OpenCV source is `modules/calib3d/src/calibration_handeye.cpp` at 
 
 The principal method equations are adapted to the manuscript's conventions. The framework first expands the common equation `A_l X = X B_l` into its rotation and translation blocks, then traces each method back to those same blocks. It gives the shared translation least-squares fit for Tsai, Park and Horaud; quaternion recovery and multiplication matrices; the row-vectorisation derivation of Andreff's joint system; and the rotation/translation expansion and decoding of Daniilidis's dual-quaternion equation. Quaternion multiplication is written with a star, while the Kronecker product uses a tensor-product symbol. A closing comparison distinguishes a shared unknown from identical noisy-data objectives.
 
-The common relations and all five method formulations are attributed to original papers and/or the inspected implementation. Tsai's thresholds apply to the scaled vectors `P = 2 q_v`, not to unscaled unit-quaternion vector parts. No new independent solver implementation is claimed. This explanatory revision changes neither numerical source code nor recorded results.
+The common relations and all five method formulations are attributed to original papers and/or the inspected implementation. Tsai's thresholds apply to the scaled vectors `P = 2 q_v`, not to unscaled unit-quaternion vector parts. No new independent solver implementation is claimed. The numerical solver source and older reference measurements are preserved. The current revision adds a separate user-supplied run and extends the reporting to means and extreme errors.
 
 ## Experiment and dataset claims
 
@@ -45,10 +45,19 @@ June's eight decimal corrections are explicitly inferred. P47/P48 duplication wa
 | Recorded evidence | Manuscript use |
 | --- | --- |
 | `results/poses/summary.csv`, `results/pixels/summary.csv` | Controlled results, failure totals, sensitivity figure and all 270 condition rows in the appendix |
-| `results/thesis/summary.csv` | Replay low-noise table, pose-count figure and all 60 replay condition rows |
-| `results/thesis/held_out.csv`, `june_held_out.csv` | 165 held-out predictions, recomputed ten-row real summary, laboratory result table and figure |
-| `results/thesis/june_corrections.csv` | Complete eight-entry correction table |
-| `results/thesis/geometry_metadata.json` | Full July nominal intrinsics, distortion, camera/mount transforms and fit pose IDs |
+| `results/laboratory_2026-11-30/summary.csv` | Replay low-noise table, pose-count figure and all 60 replay condition rows |
+| `results/laboratory_2026-11-30/held_out.csv`, `june_held_out.csv` | 165 held-out predictions, recomputed ten-row real summary, laboratory result table and figure |
+| `results/laboratory_2026-11-30/june_corrections.csv` | Complete eight-entry correction table |
+| `results/laboratory_2026-11-30/geometry_metadata.json` | Full July nominal intrinsics, distortion, camera/mount transforms and fit pose IDs |
 | `docs/reproducibility-check.md` | Rerun scope, source revision, exact numerical comparison and geometric checks |
 
 The title, declaration, personal preface, research objective and conclusions are author statements. Sources do not establish laboratory accuracy that was not measured. Wikipedia, the former unused foundation citations and drafting instructions do not appear in the shortened manuscript.
+
+
+## Current laboratory run and quotations
+
+The new key `laboratoryrun` identifies the user's completed local-run outputs supplied on 30 November, with original CSV hashes in `results/laboratory_2026-11-30/provenance.json`. Its 6,000 replay rows were audited against all 60 supplied summaries. The builder derives arithmetic means and maxima without removing outliers. Older files in `results/thesis/` are retained separately and are not combined with this run. Exact local runtime versions and a source snapshot were not recorded, so the historical pinned-environment rerun is not presented as a rerun of these exact bytes.
+
+At high noise and 20 poses, Daniilidis has mean 3436.6375 mm, median 4.72465 mm, P95 11.47864 mm and maximum 181775.2019 mm. Four estimates exceed the descriptive 100 mm threshold. All are accepted finite outputs. These facts explain the revised conclusion: Park/Horaud are a stronger starting point for high-noise mean position error, whereas Daniilidis has the lowest low-noise means and held-out image medians. Real-image consistency is not independent absolute accuracy.
+
+`hamming1962` cites the author's 1962 chapter reprint in Computers and Automation, p. 8 (ten quoted words, capitalization/punctuation normalized). `brooks1991` cites Section 1 of the author-hosted manuscript (eleven quoted words). Both quotations are contextual observations, not evidence for the numerical ranking.

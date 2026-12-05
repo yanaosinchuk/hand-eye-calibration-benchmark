@@ -1,5 +1,13 @@
 # Eye-to-hand calibration on DENSO robot motions
 
+## Current thesis update
+
+The current replay and real-image discussion uses `results/laboratory_2026-11-30/`. The older `results/thesis/` record is preserved separately. Exact local runtime versions were not embedded in the supplied run. The updated builder audits 6,000 raw trial rows against all 60 supplied summaries before generating tables.
+
+At 20 poses and high noise, mean translation errors in mm are Tsai 7.571, Park 5.566, Horaud 5.570, Andreff 9.021, Daniilidis 3436.638. Daniilidis has median 4.725 mm but maximum 181775.202 mm and four estimates above 100 mm. These formally accepted outputs are retained. At low noise, Daniilidis has the lowest mean for every pose count, including 1.064 mm at 20 poses. Neither a low median nor zero rejection count establishes reliability.
+
+The tables below show the common rounded median results; current unrounded outputs, means and provenance are in the dated folder.
+
 ## Reproduce
 
 Use Python 3.12 and install the versions in requirements.txt. Place Data4Osinchuk.zip next to laboratory.py and run the command in README.md. The original images are supplied separately. Per-view held-out measurements and the June correction log are committed in results/thesis/. The output tables retain trial number, seed, pose count, observed error and solver failures.
@@ -54,7 +62,7 @@ Daniilidis gave the lowest median image prediction error in both series. Park an
 
 The compiled manuscript is `paper/main.pdf`; its source is `paper/main.tex`. It preserves the introduction and initial thesis formatting, uses the five methods as its theoretical framework, starts each main chapter on a new page, and contains both controlled models, the recorded-trajectory replay, laboratory preprocessing/validation, the circular diagnostic, all completed result types and their limitations. The appendices print all 270 controlled condition summaries and all 60 replay summaries.
 
-Run `python scripts/build_paper_results.py` after installing `requirements-paper.txt` to rebuild the LaTeX tables and paper figures from the committed records. This also rebuilds `real_summary.csv` from `held_out.csv` and `june_held_out.csv`. The fitted nominal geometry is recorded without rounding in `geometry_metadata.json`. This formatting command does not rerun calibration.
+Run `python scripts/build_paper_results.py` after installing `requirements-paper.txt` to rebuild the LaTeX tables and paper figures from the committed records. This also rebuilds `real_summary.csv` and `summary_statistics.csv` in the dated laboratory-run folder. The fitted nominal geometry is recorded without rounding in `geometry_metadata.json`. This formatting command does not rerun calibration.
 
 The controlled nearly single-axis, high-noise conditions have very large finite translation tails; the 32-pose Daniilidis 95th percentiles reach approximately 60.3 m and 51.7 m for the pose and pixel models. Therefore the favourable replay and held-out medians above are condition-specific.
 

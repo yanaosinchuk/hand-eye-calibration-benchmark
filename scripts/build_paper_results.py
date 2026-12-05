@@ -19,6 +19,7 @@ FIGURES = ROOT / "paper" / "figures"
 METHODS = ("Tsai", "Park", "Horaud", "Andreff", "Daniilidis")
 PROFILES = ("diverse", "narrow", "nearly_single_axis")
 NOISES = ("exact", "low", "high")
+REPLAY_RESULTS = ROOT / "results" / "laboratory_2026-11-30"
 
 
 def read_csv(path):
@@ -37,6 +38,50 @@ def number(value):
         mantissa, exponent = result.split("e")
         return rf"${mantissa}\times10^{{{int(exponent)}}}$"
     return f"${result}$"
+
+
+def replay_statistics():
+    """Audit the supplied run and retain every finite outlier in its statistics."""
+    raw = read_csv(REPLAY_RESULTS / "simulation.csv")
+    summary = read_csv(REPLAY_RESULTS / "summary.csv")
+    expected = {(str(trial), str(n), level, method)
+                for trial in range(100) for n in (8, 12, 16, 20)
+                for level in NOISES for method in METHODS}
+    actual = [(r['trial'], r['poses'], r['noise'], r['method']) for r in raw]
+    if len(actual) != 6000 or len(set(actual)) != 6000 or set(actual) != expected:
+        raise ValueError("Missing or duplicate raw laboratory trial records")
+    if any(r['seed'] != '42' for r in raw):
+        raise ValueError("Laboratory run must use seed 42")
+    expected_groups = {(str(n), level, method) for n in (8, 12, 16, 20)
+                       for level in NOISES for method in METHODS}
+    keys = [(r['poses'], r['noise'], r['method']) for r in summary]
+    if len(keys) != 60 or len(set(keys)) != 60 or set(keys) != expected_groups:
+        raise ValueError("Missing or duplicate laboratory summary conditions")
+    extended = []
+    for r in summary:
+        rows = [t for t in raw if all(t[k] == r[k] for k in ('poses', 'noise', 'method'))]
+        accepted = [t for t in rows if t['status'] == 'ok']
+        if len(accepted) != 100 - int(r['failures']):
+            raise ValueError("Failure counts disagree with raw records")
+        values = np.array([[float(t['rotation_deg']), float(t['translation_mm'])]
+                           for t in accepted])
+        if values.shape != (100, 2) or not np.isfinite(values).all():
+            raise ValueError("This supplied run must contain 100 finite accepted estimates per condition")
+        med, tail = np.percentile(values, [50, 95], axis=0)
+        computed = [med[0], med[1], tail[0], tail[1]]
+        recorded = [float(r[k]) for k in ('median_deg', 'median_mm', 'p95_deg', 'p95_mm')]
+        if not np.allclose(computed, recorded, rtol=1e-10, atol=1e-12):
+            raise ValueError("Raw trials disagree with the supplied median/P95 summary")
+        extended.append(dict(r, trials=len(rows), accepted=len(accepted),
+                             mean_deg=float(values[:, 0].mean()),
+                             mean_mm=float(values[:, 1].mean()),
+                             max_mm=float(values[:, 1].max()),
+                             above_100_mm=int(np.count_nonzero(values[:, 1] > 100))))
+    with (REPLAY_RESULTS / 'summary_statistics.csv').open('w', newline='', encoding='utf-8') as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(extended[0]))
+        writer.writeheader()
+        writer.writerows(extended)
+    return extended
 
 
 def write_table(name, caption, label, headers, rows, alignment, long=False):
@@ -66,7 +111,7 @@ def main():
     FIGURES.mkdir(parents=True, exist_ok=True)
     controlled = {mode: read_csv(ROOT / "results" / mode / "summary.csv")
                   for mode in ("poses", "pixels")}
-    replay = read_csv(ROOT / "results/thesis/summary.csv")
+    replay = replay_statistics()
     if any(len(rows) != 135 for rows in controlled.values()) or len(replay) != 60:
         raise ValueError("Expected 135 conditions per generic model and 60 replay conditions")
     for mode, rows in controlled.items():
@@ -83,7 +128,7 @@ def main():
     # Aggregate the recorded held-out predictions so this table can be rebuilt.
     real = []
     for series, filename in (("June", "june_held_out.csv"), ("July", "held_out.csv")):
-        observations = read_csv(ROOT / "results/thesis" / filename)
+        observations = read_csv(REPLAY_RESULTS / filename)
         expected_count = 15 if series == "June" else 18
         if Counter(r['method'] for r in observations) != Counter({m: expected_count for m in METHODS}):
             raise ValueError("Unexpected held-out prediction counts")
@@ -93,7 +138,7 @@ def main():
             median, p95 = np.percentile(values, [50, 95], axis=0)
             real.append(dict(series=series, method=method, median_deg=median[0], median_mm=median[1],
                              median_px=median[2], p95_deg=p95[0], p95_mm=p95[1], p95_px=p95[2]))
-    with (ROOT / 'results/thesis/real_summary.csv').open('w', newline='', encoding='utf-8') as handle:
+    with (REPLAY_RESULTS / 'real_summary.csv').open('w', newline='', encoding='utf-8') as handle:
         writer = csv.DictWriter(handle, fieldnames=list(real[0]))
         writer.writeheader()
         writer.writerows(real)
@@ -103,6 +148,18 @@ def main():
                                    r'$p_{95}(e_t)$ (mm)', 'Failed'],
                 [[r['method'], number(r['median_deg']), number(r['median_mm']), number(r['p95_mm']),
                   r['failures']] for r in replay if r['poses'] == '20' and r['noise'] == 'low'], 'lrrrr')
+    for level in ('low', 'high'):
+        write_table(f'replay_means_{level}.tex',
+                    f'Arithmetic mean translation error (mm), {level} noise; 100 accepted trials per cell. No outliers are removed.',
+                    f'tab:replay-means-{level}', ['Method', '$N=8$', '$N=12$', '$N=16$', '$N=20$'],
+                    [[method] + [f"${float(next(r for r in replay if r['method'] == method and r['noise'] == level and r['poses'] == str(n))['mean_mm']):.2f}$"
+                                 for n in (8, 12, 16, 20)] for method in METHODS], 'lrrrr')
+    write_table('replay_outliers.tex',
+                'Daniilidis under high noise: typical error and rare extremes. All errors are in mm. The 100 mm threshold is descriptive, not an application acceptance limit.',
+                'tab:replay-outliers', ['$N$', 'Median', 'Mean', '$p_{95}$', 'Maximum', r'$e_t>100$ mm'],
+                [[r['poses']] + [number(r[k]) for k in ('median_mm', 'mean_mm', 'p95_mm', 'max_mm')]
+                 + [str(r['above_100_mm']) + '/100'] for r in replay
+                 if r['method'] == 'Daniilidis' and r['noise'] == 'high'], 'rrrrrr')
     write_table('real_results.tex', 'Leave-one-pose-out image prediction. Each method has 15 June and 18 July predictions.',
                 'tab:real', ['Series', 'Method', r'Med. $e_R$ ($^\circ$)', r'Med. $e_t$ (mm)',
                             r'Med. RMSE (px)', r'$p_{95}$ RMSE (px)'],
@@ -142,12 +199,12 @@ def main():
                 [[r['poses'],r['noise'],r['method'],r['failures']] +
                  [number(r[k]) for k in ('median_deg','p95_deg','median_mm','p95_mm')] for r in replay],
                 'rllrrrrr', long=True)
-    fixes = read_csv(ROOT/'results/thesis/june_corrections.csv')
+    fixes = read_csv(REPLAY_RESULTS / 'june_corrections.csv')
     write_table('june_corrections.tex', 'Inferred corrections applied to the June ODS table. Translations use mm and rotation components use degrees.',
                 'tab:corrections', ['Pose', 'Component', 'Input', 'Used value'],
                 [[r['pose'], r['column'], r['original'], r['corrected']] for r in fixes], 'rlrr')
 
-    geometry = json.loads((ROOT/'results/thesis/geometry_metadata.json').read_text())
+    geometry = json.loads((REPLAY_RESULTS / 'geometry_metadata.json').read_text())
     matrices = []
     for symbol, key in ((r'Y_\star', 'synthetic_camera'), (r'M_\star', 'synthetic_mount')):
         rows = [' & '.join(f'{float(v):.6f}' for v in row) for row in geometry[key]]
@@ -195,7 +252,26 @@ def main():
     fig.savefig(FIGURES/'comparison.pdf')
     fig.savefig(FIGURES/'comparison.png',dpi=180)
     plt.close(fig)
-    print('Generated thesis tables for 270 controlled, 60 replay and 10 held-out summary rows.')
+
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.2), sharey=True, layout='constrained')
+    for ax, key, title in zip(axes, ('median_mm', 'mean_mm'), ('Median: typical error', 'Mean: includes extreme errors')):
+        for method in METHODS:
+            rows = sorted((r for r in replay if r['noise'] == 'high' and r['method'] == method),
+                          key=lambda r: int(r['poses']))
+            ax.plot([int(r['poses']) for r in rows], [float(r[key]) for r in rows],
+                    marker='o', markersize=3, label=method)
+        ax.set_title(title, fontsize=10)
+        ax.set_yscale('log')
+        ax.set_xticks([8, 12, 16, 20])
+        ax.set_xlabel('Acquisition poses')
+        ax.grid(True, which='both', alpha=.2)
+    axes[0].set_ylabel('Translation error (mm; logarithmic scale)')
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='outside lower center', ncol=5, frameon=False, fontsize=9)
+    fig.savefig(FIGURES / 'replay_tail_risk.pdf')
+    fig.savefig(FIGURES / 'replay_tail_risk.png', dpi=180)
+    plt.close(fig)
+    print('Audited 6,000 raw replay trials against all 60 summaries; generated means, tails, and 165 held-out predictions.')
 
 
 if __name__ == '__main__':

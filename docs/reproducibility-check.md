@@ -1,4 +1,10 @@
-# Reproduction of the recorded numerical experiments
+# Reproduction and output audit
+
+## Scope
+
+The numerical rerun checks below concern the older reference record, preserved in `results/thesis/`. The current paper uses the separate 30 November run for replay and real-image tables. The current output audit at the end is not a new rerun of photographs or a claim that the user's local run used the reference runtime below.
+
+## Historical reference rerun
 
 Numerical source revision: `4091828055efe2b13eefb3d59bc8756474ed5b2c`.
 Environment: Python 3.12.14, NumPy 2.2.6 and OpenCV 4.12.0 (`opencv-python-headless==4.12.0.88`). Seed 42, 100 trials per synthetic condition. Original input: the supplied `Data4Osinchuk.zip`.
@@ -29,4 +35,12 @@ Nine grids detected out of eleven; P43 and P54 were not detected. Pose-ID pairin
 
 The repeated numerical results and frame-chain checks support the recorded configurations. They do not supply an independently surveyed camera pose, a full circular-target calibration, a verified physical pixel pitch, robot joint reachability, detector-failure simulation, automated numerical regression tests or CI. Injecting a solver exception into the current `validate` loop confirms that it aborts the laboratory run; per-fold failure handling is unfinished.
 
-`python scripts/build_paper_results.py` rebuilds printable tables and figures from committed outputs. It also recomputes `results/thesis/real_summary.csv` from the 165 committed held-out rows. Full synthetic trial files remain reproducible with the numerical commands in README; laboratory feature extraction requires the original archive.
+`python scripts/build_paper_results.py` rebuilds printable tables and figures from committed outputs. It now recomputes `real_summary.csv` in `results/laboratory_2026-11-30/` from that run's 165 supplied held-out rows. Full synthetic trial files remain reproducible with the numerical commands in README; laboratory feature extraction requires the original archive.
+
+## Current audit: 30 November run
+
+The raw replay CSV has SHA-256 `212c3261d4110d531b26e1a3de83a2338f9a66e4bd817daa90d45a8303cb4a71`. Original CSV bytes and hashes are preserved in `results/laboratory_2026-11-30/`. Exact runtime versions and a local source snapshot were not recorded in these outputs.
+
+The builder checks all 6,000 unique trial/pose-count/noise/method keys, seed 42, finite accepted errors and all 60 supplied failure/median/P95 summaries against raw-row aggregation (rtol 1e-10, atol 1e-12). It checks the expected method counts among all 165 real-image predictions. These checks passed. Derived means and maxima retain every finite outlier.
+
+For Daniilidis, high noise, 20 poses: mean 3436.637523 mm, median 4.724654 mm, P95 11.478638 mm, maximum 181775.201935 mm, four of 100 errors above the illustrative 100 mm threshold. All 6,000 replay statuses are `ok`. These checks establish agreement between output files and reporting, not physical accuracy or an independently repeated numerical acquisition.

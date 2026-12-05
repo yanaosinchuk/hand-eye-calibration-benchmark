@@ -4,7 +4,7 @@ The manuscript uses the requested title, Comparing OpenCV Hand-Eye Calibration M
 
 ## Introduction
 
-The motivation, research question, scope and reading guide are retained as a separate introduction. `marr2010` supports the original attributed opening quotation; `wenhardtde`, `tsai` and `halconde` support the calibration setting. `eauncertainty` distinguishes physical repeatability and reference-based accuracy from the numerical sensitivity and held-out consistency that were actually evaluated. The personal preface is restored verbatim from the initial manuscript.
+The motivation, research question, scope and reading guide are retained as a separate introduction. `marr2010` supports the original attributed opening quotation; `wenhardtde`, `tsai` and `halconde` support the calibration setting. `eauncertainty` distinguishes physical repeatability and reference-based accuracy from the numerical sensitivity and held-out consistency that were actually evaluated. The personal preface preserves the original acknowledgment to Prof. Dr. Thomas Maerz and adds the author's gratitude to Prof. Dr. Neser for his creative ideas, laboratory access and support.
 
 ## Method and implementation claims
 

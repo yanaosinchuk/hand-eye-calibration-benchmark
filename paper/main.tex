@@ -145,7 +145,85 @@ Section~\ref{sec:methods} provides the theoretical framework for the five method
 
 \clearpage
 \section{Theoretical Framework}\label{sec:methods}
-All five methods in this chapter estimate the same fixed rigid transformation from the same paired robot and camera observations. They differ in how they represent the unknown and turn the calibration equation into a numerical problem. The account follows the implementations in OpenCV 4.12.0, since a method name alone does not specify every implementation detail. \cite{opencv,opencvsource}
+This chapter introduces the geometry and measurements behind the calibration problem before explaining the five numerical methods. The aim is to make clear what is known, what must be estimated and what the experiments can test. The notation introduced below is used again in the simulation and laboratory chapters.
+
+\subsection{Coordinate frames, position and orientation}\label{sec:frames-primer}
+A coordinate frame consists of an origin and three perpendicular axes. A point's coordinates only have meaning relative to such a frame: the same target corner has one coordinate vector relative to the camera and another relative to the robot base. A \emph{pose} describes both the position and the orientation of one frame relative to another. Position has three components; orientation contributes three further degrees of freedom. \cite{rigidbodyprimer}
+
+A rotation matrix $R$ describes orientation, while a translation vector $t$ accounts for the displaced origin. The columns of $R$ are perpendicular unit vectors, expressed by $R^\top R=I_3$, and $\det R=1$ excludes a reflection. The set of these matrices is denoted by $\SO$. A rigid transformation preserves distances and angles. \cite{rigidbodyprimer}
+
+We write $ {}^{a}T_b$ for a transformation that converts coordinates from frame $b$ into frame $a$. Appending a final coordinate of one to a point, $\bar p=(p^\top,1)^\top$, allows rotation and translation to be combined:
+\begin{equation}\label{eq:frame-primer}
+{}^{a}\bar p
+={}^{a}T_b\,{}^{b}\bar p,\qquad
+{}^{a}T_b=
+\begin{pmatrix}{}^{a}R_b&{}^{a}t_b\\0^\top&1\end{pmatrix}.
+\end{equation}
+This $4\times4$ homogeneous matrix represents a pose in $\SE$, the set of rigid transformations in three dimensions. Transformations compose in the order
+$ {}^{a}T_c={}^{a}T_b\,{}^{b}T_c$; the rightmost operation acts first. Reversing the coordinate conversion requires the inverse:
+\begin{equation}\label{eq:inverse-primer}
+T^{-1}=\begin{pmatrix}R^\top&-R^\top t\\0^\top&1\end{pmatrix}.
+\end{equation}
+The frame labels help check both multiplication order and direction. \cite{rigidbodyprimer}
+
+For example, consider aligned camera and base axes with the camera origin at $(100,0,500)^\top$ mm in base coordinates. A point at $(20,30,200)^\top$ mm in camera coordinates is at $(120,30,700)^\top$ mm in base coordinates. If the camera is also tilted, its point vector must first be rotated. This illustrative example is independent of the experimental parameters.
+
+\subsection{From image coordinates to a target pose}\label{sec:camera-primer}
+A photograph provides two-dimensional feature locations, usually measured in pixels. To obtain a three-dimensional target pose, the experiment also needs a camera model and known target geometry. A checkerboard supplies identifiable corners with known relative positions; a circular grid supplies circle centres. Intrinsic calibration estimates how the camera maps spatial points to image coordinates. Zhang's planar-target approach uses several views of a known plane and refines the camera parameters from their observed features. \cite{zhang2000}
+
+For an ideal pinhole camera, a point $(x_c,y_c,z_c)^\top$ in front of the camera ($z_c>0$) projects to
+\begin{equation}\label{eq:projection-primer}
+u=f_x\frac{x_c}{z_c}+c_x,\qquad
+v=f_y\frac{y_c}{z_c}+c_y.
+\end{equation}
+Here $f_x,f_y$ are focal lengths in pixel units and $(c_x,c_y)$ is the principal point. These quantities form the intrinsic matrix $K$. Lens-distortion parameters describe departures from this ideal model. With calibrated intrinsics, distortion and known three-dimensional target points, perspective-$n$-point (PnP) estimation determines the target's rotation and translation relative to the camera. \cite{opencv}
+
+Intrinsic calibration, target-pose estimation and hand--eye calibration thus have different outputs: $K$ and distortion, a pose for each observed target, and a fixed relationship between camera and robot, respectively. Their errors can propagate through the same processing chain. The laboratory evaluation in this thesis fits the upstream camera model within each training fold, whereas the synthetic models specify or construct a camera model before testing the hand--eye solvers. \cite{zhang2000,experimentcode}
+
+\subsection{The robot--camera arrangement and its unknowns}\label{sec:setup-primer}
+In an \emph{eye-in-hand} arrangement, the camera moves with the robot's end effector and a target can remain fixed in the workspace. In the \emph{eye-to-hand} arrangement studied here, the camera is stationary and the target moves with the robot tool. Hand--eye calibration covers both arrangements, but the physical interpretation and direction of the unknown transformation depend on the setup. \cite{halconde}
+
+Four frames describe the present arrangement: robot base $b$, tool $g$, camera $c$ and calibration target $t$. The tool frame is also called the tool centre point (TCP) frame. Table~\ref{tab:frame-guide} separates the observations from the fixed unknowns. A robot pose and its corresponding image must describe the same acquisition configuration. \cite{halconde,experimentcode}
+\begin{table}[!htbp]\centering\small
+\caption{Frame guide for the stationary-camera experiment. Arrows indicate coordinate-conversion directions. Source: author's notation for the hand--eye geometry and implemented experiment. \protect\cite{halconde,experimentcode}}\label{tab:frame-guide}
+\begin{tabular}{p{0.12\linewidth}p{0.31\linewidth}p{0.44\linewidth}}\toprule
+Symbol & Coordinate conversion & Role in the experiment\\\midrule
+$G_i$ & Tool $\rightarrow$ base & Robot-controller observation at pose $i$\\
+$C_i$ & Target $\rightarrow$ camera & Estimated from image features and the camera model\\
+$Y$ & Camera $\rightarrow$ base & Fixed unknown compared by the five solvers\\
+$M$ & Target $\rightarrow$ tool & Fixed unknown target attachment, also called the mount\\\bottomrule
+\end{tabular}
+\end{table}
+
+The target can be located in base coordinates by two routes: through the tool, or through the camera. Both must give the same pose:
+\begin{equation}\label{eq:chain-primer}
+\underbrace{G_iM}_{\text{target via tool to base}}
+=
+\underbrace{YC_i}_{\text{target via camera to base}}.
+\end{equation}
+Although the target moves in space, its attachment $M$ remains constant. The stationary camera makes $Y$ constant as well. A single observation cannot separate these two unknowns: choosing any $Y$ would define a compatible $M=G_i^{-1}YC_i$. Additional, informative observations constrain the same constants across different robot configurations. \cite{halconde,experimentcode}
+
+\subsection{Why relative motions lead to AX=XB}\label{sec:relative-primer}
+The unknown mount can be eliminated by comparing two acquisitions. Rearranging~\eqref{eq:chain-primer} at configurations $i$ and $j$ gives
+\begin{equation}\label{eq:eliminate-mount}
+G_i^{-1}YC_i=M=G_j^{-1}YC_j.
+\end{equation}
+Multiplying on the left by $G_j$ and on the right by $C_i^{-1}$ yields
+\begin{equation}\label{eq:relative-primer}
+(G_jG_i^{-1})Y=Y(C_jC_i^{-1}).
+\end{equation}
+Thus $A_{ij}=G_jG_i^{-1}$ and $B_{ij}=C_jC_i^{-1}$ are known relative transformations, and $X=Y$ is the fixed unknown in $AX=XB$. This is the classical relative-motion construction expressed in this thesis's stationary-camera convention. It explains why the mount need not be known before estimating the camera-to-base pose. \cite{tsai,horaud,opencv}
+
+The letters $A$ and $B$ denote motions between observations, rather than the absolute robot and target poses themselves. The exact products depend on the selected frame directions; formulas from a moving-camera setup cannot be transferred by changing their names alone. The code supplies inverse robot poses to OpenCV so that its interface returns the stationary camera-to-base transformation used here. \cite{opencv,experimentcode}
+
+\subsection{What makes a calibration informative and testable}\label{sec:testing-primer}
+The ability to determine an unknown from observations is called \emph{identifiability}. Numerical sensitivity to small observation changes is a related issue of \emph{conditioning}. Repeated motion about a single rotation axis leaves part of the calibration undetermined; rotations about nonparallel axes supply the missing information. Nearly parallel axes can still make estimation sensitive to noise. Acquiring many similar poses is therefore different from acquiring informative poses. This motivates the diverse, narrow and nearly single-axis profiles in the controlled experiments. \cite{daniilidis,wenhardtde,experimentcode}
+
+In exact data, the rigid transformations satisfy the geometric equations. In measured data, image-feature uncertainty and imperfect robot poses generally prevent all equations from holding exactly at once. A solver must then select an approximate solution. The methods studied below use different representations and algebraic fits, so they can react differently to the same perturbations. Their returned matrices alone do not reveal the size of the estimation error. \cite{horaud,opencvsource}
+
+This thesis consequently tests two distinct questions. In a synthetic experiment, the camera-to-base transformation is known by construction, so estimated rotation and translation can be compared directly with that reference. In the laboratory, the available data contain no independently surveyed camera pose. Instead, calibration is fitted without one view and used to predict the omitted observation. Agreement in that test measures prediction consistency of the complete chain, rather than establishing absolute physical accuracy. Pose errors in degrees and millimetres and image errors in pixels must therefore retain their separate meanings. \cite{experimentcode,laboratoryrun,vim2012}
+
+With these distinctions established, the next subsection separates $AX=XB$ into rotation and translation equations. The five solver descriptions then show how different numerical routes estimate the same fixed transformation.
 
 \subsection{The common equation and its two parts}\label{sec:common-problem}
 For each pair of acquisition poses, the known transformations $A_\ell$ and $B_\ell$ describe corresponding relative motions. The index $\ell=1,\ldots,m$ enumerates these motion pairs, rather than individual images. The unknown $X$ is constant across the whole dataset. The following block equations use this thesis's notation for the classical hand--eye formulation. \cite{tsai,horaud,opencv}

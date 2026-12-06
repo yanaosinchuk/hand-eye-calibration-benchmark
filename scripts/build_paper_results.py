@@ -1,7 +1,6 @@
-"""Build thesis tables and figures from recorded experiment outputs.
+"""
+Build thesis tables and figures from recorded experiment outputs.
 
-Run from any directory: python scripts/build_paper_results.py
-This command formats existing measurements; it does not rerun calibration.
 """
 import csv
 import json

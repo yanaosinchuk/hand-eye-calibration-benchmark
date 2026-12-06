@@ -1,9 +1,3 @@
-"""Compare mm, cm and m on the same synthetic recorded-trajectory replay.
-
-Run directly in PyCharm, or: python unit_sensitivity.py --trials 100
-Requires benchmark.py, NumPy, OpenCV, and the saved laboratory geometry.
-No photographs, new dependencies or changes to the existing experiments are needed.
-"""
 import argparse
 from collections import defaultdict
 import hashlib

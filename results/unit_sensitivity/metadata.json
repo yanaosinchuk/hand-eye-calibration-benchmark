@@ -1,0 +1,53 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "opencv": "4.12.0",
+  "seed": 42,
+  "trials": 100,
+  "poses": [
+    8,
+    12,
+    16,
+    20
+  ],
+  "noise": [
+    "exact",
+    "low",
+    "high"
+  ],
+  "stages": [
+    "solver",
+    "pipeline"
+  ],
+  "mm_per_unit": {
+    "mm": 1.0,
+    "cm": 10.0,
+    "m": 1000.0
+  },
+  "geometry": "/workspace/scratch/36d6895ea936/rerun-check/results/laboratory_2026-11-30/geometry.npz",
+  "geometry_sha256": "757607d4617c852a68a677fdc6b40fd3aff6596823c64b9105fe8bcd69afcbfb",
+  "script_sha256": "9bf2e6417cd847e9e1a1a7b15bd4819467ac3ba9cbf4ac83d9f003100c9ec91f",
+  "benchmark_sha256": "d5b0d1b630a291e67ac954c5b1c01adb430a9a570ce4e27b0bdc10584653ba50",
+  "attempts": 36000,
+  "summary_rows": 360,
+  "noise_rotation_deg": {
+    "exact": 0,
+    "low": 0.1,
+    "high": 0.5
+  },
+  "noise_translation_mm": {
+    "exact": 0,
+    "low": 0.5,
+    "high": 2
+  },
+  "noise_image_px": {
+    "exact": 0,
+    "low": 0.25,
+    "high": 1
+  },
+  "large_error_threshold_mm": 100.0,
+  "reference": "Saved nominal geometry is synthetic truth only",
+  "scope": "Recorded-trajectory replay; fixed intrinsics; no photograph refitting",
+  "raw_trials_sha256": "1e47585519952112b61806ebf24008353249eeddb16033a740cd563e52485f6b",
+  "compressed_trials_sha256": "2910170fc1fb9e3d7b18273c640bb5d8144559074e39618d6fc512931178f328"
+}

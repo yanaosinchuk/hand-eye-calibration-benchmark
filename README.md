@@ -128,6 +128,27 @@ Daniilidis has the lowest low-noise mean position error for every tested replay 
 
 Full means, medians, P95 values and maxima are in [summary_statistics.csv](results/laboratory_2026-11-30/summary_statistics.csv). Finite outliers are retained rather than clipped.
 
+## Compare calculation units: mm, cm and m
+
+Run the separate experiment directly in PyCharm or from the repository root:
+
+```bash
+python unit_sensitivity.py
+# Smaller comparison, restricted to the hand-eye solver:
+python unit_sensitivity.py --poses 20 --stage solver --trials 100
+```
+
+It uses the committed `results/laboratory_2026-11-30/geometry.npz` and needs no photographs or additional dependencies. The default runs 100 paired trials, 8/12/16/20 poses, three noise levels, three units and all five methods in two stages (36,000 method attempts):
+
+- `solver`: PnP runs once in mm; robot and target translations are then rescaled together before hand-eye calibration.
+- `pipeline`: the same image observations are passed through PnP with target geometry in each selected unit, followed by hand-eye calibration. Intrinsics and distortion stay fixed.
+
+Noise is generated once in physical mm/degrees/pixels and reused across units. Translations are consistently converted, and all final position errors are reported in **mm**. This compares computational units, not physical measurement precision. The saved geometry supplies a synthetic reference, not independent laboratory ground truth. Float64 geometry/features are used in this new comparison, so it is not an exact reproduction of the older supplied run.
+
+A complete 100-trial [reference comparison](results/unit_sensitivity/) is retained separately, including the compressed raw attempts. These new results do not replace the thesis's existing mm-based records.
+
+Read `outputs/unit_sensitivity/report.md` for the mean-error comparison. `summary.csv` also reports rotation errors, medians, P95, maxima, failures, large-error counts and paired changes relative to mm; `trials.csv` preserves every attempt. `metadata.json` records versions, settings and file hashes. The report identifies the lowest mean position error among units with the fewest failures, treating small numerical differences as ties; this does not establish a universal best unit. Coupled solvers may change their effective rotation/translation weighting when lengths are rescaled.
+
 ## Data handling and circle diagnostic
 
 - The June parser divides eight unusually large table entries by 1,000, assuming missing decimal separators. These inferred changes are logged and require confirmation against controller records.

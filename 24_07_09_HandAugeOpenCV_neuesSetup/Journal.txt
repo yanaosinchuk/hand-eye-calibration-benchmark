@@ -1,0 +1,57 @@
+Aufnahmen mit neuem Setup mit beiden Balluf-Kameras
+
+P30-49 Punkte für Bildserie Palette OpenCV Target. Kameras wg. schierer Bildgröße auf 2x2 Binning.
+eingestellt. => 3MP
+
+P10-29 Punkte für Rüttelförderer
+P8 und P9 := Save Approach Points
+
+Save Approach zum Shaker aus Raum über der Palette:
+P8	306.3778	-51.21468	475.5437	177.2411	-6.358766	31.56648	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P9	30.73961	309.1042	475.5446	177.2411	-6.358766	125.3772	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+
+Punkte Hand-Auge-Kalibrierung Shaker
+P10-29
+P10 	53.31396	306.0195	475.5447	177.2411	-6.358766	121.1737	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P11 	28.83435	303.1333	316.6906	169.8674	-19.14586	120.4434	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P12 	18.82256	268.6808	316.6906	-175.5515	1.406707	117.5261	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P13 	18.82256	223.1408	316.6906	-173.6689	5.006348	117.6315	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P14 	48.0905		269.7259	316.6906	-165.783	-15.76627	119.0593	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P15 	48.0905		353.1455	316.6906	-167.6902	-19.00439	119.6294	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P16 	44.43421	305.0111	316.6906	-157.4615	-24.02541	115.8659	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P17 	77.80614	283.8673	316.6906	-159.8267	-30.79904	117.0263	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P18 	77.80614	283.8673	377.1597	-159.8267	-30.79904	117.0263	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P19 	54.95667	342.6518	377.1597	-159.8267	-30.79904	117.0263	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P20 	91.07963	205.4987	415.1889	-159.8267	-30.79904	117.0263	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P21 	48.71121	205.4987	415.1889	170.0733	-12.29198	128.4529	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P22 	48.71121	205.4987	311.3239	170.0733	-12.29198	128.4529	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P23 	32.13147	366.6183	258.2887	163.7323	-19.74319	130.2079	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P24 	32.11977	247.9091	399.218		166.543		11.14786	125.5029	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P25 	64.43018	247.9091	399.218		149.4384	21.90965	120.5815	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P26 	-14.98365	320.2484	399.2179	143.2868	-4.745986	81.96101	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P27 	-14.98365	320.2484	251.3908	143.2868	-4.745986	81.96101	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P28 	.5415935	388.8567	289.5366	141.0665	10.88507	81.84098	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P29 	-32.20755	306.6075	360.7857	141.0665	10.88507	81.84098	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+
+Punkte Hand-Auge-Kalibrierung Palette
+P30 	224.0228	143.0624	426.0933	-179.9737	1.071427E-02	-3.743635E-03	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P31 	268.8993	-54.2866	426.0933	-179.9728	-12.49829	-3.834503E-03	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P32 	285.0096	-54.2866	328.9676	-179.9721	-22.2548	-4.044948E-03	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P33 	285.0096	141.9832	328.9676	-179.9729	-12.16219	-3.829589E-03	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P34 	249.7553	144.9151	375.7167	-156.5016	-23.10251	-8.393456	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P35 	249.7553	113.4999	369.6728	-154.4929	-20.83285	-13.75872	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P36 	249.7553	113.4999	441.582		-154.4929	-20.83285	-13.75872	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P37 	125.3072	-48.61859	434.729		-178.9464	-37.14621	59.24025	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P38 	242.029		-48.61859	434.7291	-166.7531	-34.74374	95.90636	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P39 	208.6044	-56.30629	506.3342	-179.1806	-24.72077	87.87926	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P40 	208.6044	-56.30627	528.3976	-167.7082	-21.63162	59.25263	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P41 	261.5529	36.14917	529.074		155.8206	9.965188	-6.982313	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P42 	202.0899	-5.61997	351.953		155.8206	9.965188	-6.982313	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P43 	304.1657	-5.61997	351.953		155.8206	9.965188	-6.982313	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P44 	304.1657	-5.61997	351.953		145.3589	8.542026	-8.669309	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P45 	304.1657	-5.61997	393.7994	145.3589	8.542026	-8.669309	13 - Lefty | Above | NonFlip | J6Double | J4Single | J1Single
+P46 	255.4498	34.66365	431.7301	-177.8796	-13.49137	20.81778	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P47 	245.8655	112.4049	437.1353	-171.6443	-15.69368	19.24511	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P48 	289.3141	112.4049	307.5415	-170.9764	-13.83481	19.07487	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+P49 	245.8655	-95.43341	365.9772	-173.5851	-20.88523	19.85483	5 - Lefty | Above | NonFlip | J6Single | J4Single | J1Single
+        

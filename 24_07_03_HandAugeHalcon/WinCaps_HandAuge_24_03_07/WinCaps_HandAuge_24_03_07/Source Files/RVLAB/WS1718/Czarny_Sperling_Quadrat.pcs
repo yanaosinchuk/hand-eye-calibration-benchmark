@@ -1,0 +1,18 @@
+'!TITLE "Czarny_Sperling_Quadrat"
+
+Sub Main 
+	TakeArm  Keep = 0
+CHANGETOOL 1
+MOVE L,P5
+MOVE L,P0
+MOVE L,P1
+MOVE L,P4
+MOVE L,P2
+MOVE L,P0
+MOVE L,P3
+MOVE L,P1
+MOVE L,P2
+MOVE L,P3
+End Sub
+
+

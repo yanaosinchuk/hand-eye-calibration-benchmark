@@ -1,0 +1,8 @@
+'!TITLE "VACUUM_ON"
+
+Sub Main 
+IO[68]=1
+IO[69]=0
+End Sub
+
+

@@ -1,0 +1,10 @@
+'!TITLE "VACUUM_EJECT"
+
+Sub Main 
+IO[68]=0
+IO[69]=1
+DELAY 200
+IO[69]=0
+End Sub
+
+

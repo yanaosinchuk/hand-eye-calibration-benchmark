@@ -1,0 +1,6 @@
+'!TITLE "CloseGripper"
+
+Sub Main
+	IO[64] = 0
+	IO[65] = 1
+End Sub

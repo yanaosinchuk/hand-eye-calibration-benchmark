@@ -1,0 +1,13 @@
+'!TITLE "Quadrat"
+
+Sub Main 
+TAKEARM
+	SPEED 100
+	MOVE L,P0
+	MOVE L,P1
+	MOVE L,P2
+	MOVE L,P3
+GIVEARM
+End SUB
+
+

@@ -1,0 +1,9 @@
+'!TITLE "QUADRAT"
+Dim loopCount As Integer
+Sub Main 
+	TakeArm Keep = 0
+	Approach L, P1,50
+	Move L, @E P0
+End Sub
+
+

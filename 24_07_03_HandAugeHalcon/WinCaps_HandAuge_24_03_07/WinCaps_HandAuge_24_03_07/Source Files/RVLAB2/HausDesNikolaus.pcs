@@ -1,0 +1,19 @@
+'!TITLE "HausDesNikolaus"
+
+Sub Main 
+	TakeArm
+	SPEED 100
+	MOVE L,P0
+	MOVE L,P1
+	MOVE L,P2
+	MOVE L,P3
+	MOVE L,P0
+	MOVE L,P2
+	MOVE L,P4
+	MOVE L,P3
+	MOVE L,P1
+DEPART L,50
+GIVEARM
+End Sub
+
+

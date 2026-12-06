@@ -1,0 +1,42 @@
+'!TITLE "Pick & Place ohne Grab"
+'
+' Approach Length	100mm	
+' Depart Length 	100mm 
+' Pick Position 	P2
+' Place Position	P4
+
+Sub Main 
+	TakeArm Keep = 0
+	DEFINT k
+	
+For k=0 TO 3
+	'------- Motion in pick position -------------------------
+	' Approach motion  Approach 100mm from P2 above
+	Approach P, P2, @0 100
+	Move L, @0 P2
+	Call CloseGripper
+	DELAY 1000
+	Call OpenGripper
+	Depart L, @0 100
+	
+	'------- Motion in place position -------------------------
+	Approach P, P4, @0 100
+	Move L, @0 P4
+	Delay 500
+	Depart L, @0 100
+	next k
+	
+	Approach P, P0, @0 100
+End Sub
+
+
+
+Sub CloseGripper
+	IO[64]=0
+	IO[65]=1
+End Sub
+
+Sub OpenGripper
+	IO[64]=1
+	IO[65]=0
+End Sub

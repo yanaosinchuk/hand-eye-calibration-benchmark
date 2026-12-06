@@ -1,0 +1,31 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	takearm
+	defpos pos1, pos2, pos3, pos4
+	defint k
+	pos1 = P(200,-100,350,0,180,0,5)
+	pos2 = P(200,100,350,0,180,0,5)
+	pos3 = P(400,100,350,0,180,0,5)
+	pos4 = P(400,-100,350,0,180,0,5)
+	For k = 0 TO 10 
+	call CloseGripper
+	move P, pos1
+	call OpenGripper
+	move L, @100 pos2
+	call CloseGripper
+	move P, pos3
+	call OpenGripper
+	move P, pos4
+	next k
+	Givearm
+End Sub
+
+Sub CloseGripper
+	IO[64] = 0
+	IO[65] = 1
+End Sub
+Sub OpenGripper
+	IO[64] = 1
+	IO[65] = 0
+End Sub

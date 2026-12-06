@@ -1,0 +1,6 @@
+'!TITLE "OpenGripper"
+
+Sub Main
+ IO[64] = 1
+ IO[65] = 0
+End Sub

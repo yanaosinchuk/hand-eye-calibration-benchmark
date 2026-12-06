@@ -1,0 +1,46 @@
+'!TITLE "Pick & Place Template"
+'
+' Approach Length	100mm	
+' Depart Length 	200mm 
+' Pick Position 	P[1]	
+' Place Position	P[2]
+
+Sub Main 
+	TakeArm Keep = 0
+	
+
+	CHANGETOOL 1
+
+	DEFPOS pos1, pos2
+	DEFINT k
+	pos1=(0,0,5,180,0,5)
+	pos2=pos1
+
+
+FOR k=0 TO 7
+	CHANGEWORK 1
+	Approach L, pos2, @0 50
+	Move L, @0 pos2
+	Delay 500
+	Depart L, @0 50
+	
+	'------- Motion in place position -------------------------
+	CHANGEWORK 2
+	Approach L, pos2, @0 50
+	Move L, @0 pos2
+	Delay 500
+	Depart L, @0 50
+
+	LETY pos2 = POSY(pos2) + 60
+
+	IF k==1 OR k==3 OR k==5 THEN
+		LETY pos2 = POSY(pos2) - 120
+		LETX pos2 = POSX(pos2) + 60
+	END IF
+
+NEXT k
+	
+	CHANGEWORK 1
+	Approach L, pos1, @0 50
+
+End Sub

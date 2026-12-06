@@ -1,0 +1,41 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+
+'	'Schwellwerte für Blau
+'	I0 = 60	 			'min rot
+'	I1 = 160			'max rot
+'	I2 = 50				'min grün
+'	I3 = 145			'max grün
+'	I4 = 0				'min blau
+'	I5 = 80				'max blau
+'
+'	'Schwellwerte für Magenta
+'	I6 = 15				'min rot
+'	I7 = 65				'max rot
+'	I8 = 0				'min grün
+'	I9 = 40				'max grün
+'	I10 = 65			'min blau
+'	I11 = 155			'max blau
+'
+	'Schwellwerte für threshblue
+	I0 =0			'min rot
+	I1 = 1			'max rot
+	I2 =0			'min grün
+	I3 = 1			'max grün
+	I4 = 0			'min blau
+	I5 = 1		'max blau
+
+	'Schwellwerte für threshpink
+	I6 = 0		' Rot min
+	I7 = 255	' Rot max
+	I8 = 0		' Gruen min
+	I9 = 40		' Gruen max
+	I10 = 50	' Blau min
+	I11 = 150   ' Blau max
+
+	I12 = 1			'Kamerakalibrierungs ID rot
+	I13 = 2			'Kamerakalibrierungs ID grün
+
+	run PalettenerkennungNeu
+End Sub

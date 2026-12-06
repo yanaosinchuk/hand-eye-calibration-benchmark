@@ -1,0 +1,16 @@
+Sub Main 
+	TakeArm 
+SPEED 100
+MOVE L, P0
+APPROACH L,P1, 50
+MOVE L, P1
+MOVE L, P2
+MOVE L, P3
+MOVE L, P4
+DEPART L, @P 50
+MOVE L, P0
+GIVEARM
+
+End Sub
+
+

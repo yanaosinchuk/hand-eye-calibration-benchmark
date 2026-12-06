@@ -1,0 +1,17 @@
+'!TITLE "NIKOLAUS"
+
+Sub Main 
+	TakeArm Keep = 0
+	CHANGEWORK 0
+	CHANGETOOL 0
+	Move L, P0
+	Move L, P1
+	Move L, P2
+	Move L, P3
+	Move L, P4
+	Move L, P5
+	Move L, P6
+End Sub
+
+
+

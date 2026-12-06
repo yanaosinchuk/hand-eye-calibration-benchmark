@@ -1,0 +1,29 @@
+'!TITLE "Versuch 3.1"
+
+Sub Main
+	TakeArm
+	DEFPOS pos1, pos2, pos3,pos4
+	DEFINT k
+	pos1 = P(150,100,350,0,-180,-135)
+	pos2 = P(350,100,350,0,-180,-135)
+	pos3 = P(350,-100,350,0,-180,-135)
+	pos4 = P(150,-100,350,0,-180,-135)
+	FOR k = 0 TO 10 
+		MOVE L,@0 pos1
+		RUN CloseGripper
+		MOVE L,@0 pos2
+		RUN OpenGripper
+		MOVE L,@0 pos3
+		MOVE L,@0 pos4
+	NEXT k
+	'LETZ(myPos) = POSZ(myPos) + 100
+	'POS0 -> [0,0]
+	'WORK1[Center] -> POS0
+	'WORK1[X-Line] -> POS1
+	'WORK1[XY-Plane] -> POS2
+	'WORK2[Center] -> POS3
+	'WORK2[X-Line] -> POS4
+	'WORK2[XY-Plane] -> POS2
+	GIVEARM
+
+End Sub

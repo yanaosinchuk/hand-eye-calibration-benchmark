@@ -1,0 +1,51 @@
+'!TITLE "Versuch 3.4"
+
+' Umpalettierung von 2x2 PET Flaschendeckeln
+
+Sub Main
+	TakeArm
+	DEFPOS pos1,pos2
+	DEFINT k, zOffApp
+	DEFINT workA, workB, workTemp
+	workA = 2
+	workB = 1
+	pos1 = P(0,0,0,0,-180,-135,5)
+	zOffApp = 80 	' z-Offeset for approach
+
+	WHILE 1
+		FOR k = 0 TO 3
+			CHANGEWORK workA
+			APPROACH P, pos1, @50 zOffApp
+			MOVE P,@0 pos1
+			RUN CloseGripper
+			APPROACH P, pos1, @50 zOffApp
+
+			CHANGEWORK workB
+			APPROACH P, pos1, @50 100
+			MOVE P,@0 pos1
+			RUN OpenGripper
+			APPROACH P, pos1, @50 zOffApp
+
+			LETX pos1 = POSX(pos1) + 60
+			IF k==1 THEN
+				LETX pos1 = POSX(pos1) - 120
+				LETY pos1 = POSY(pos1) + 60
+			ELSEIF k==3 THEN
+				LETX pos1 = POSX(pos1) - 120
+				LETY pos1 = POSY(pos1) - 60
+			END IF
+		NEXT k
+		workTemp = workA
+		workA = workB
+		workB = workTemp
+	WEND
+
+	'WORK1[Center] -> POS0
+	'WORK1[X-Line] -> POS1
+	'WORK1[XY-Plane] -> POS2
+	'WORK2[Center] -> POS3
+	'WORK2[X-Line] -> POS4
+	'WORK2[XY-Plane] -> POS2
+	GIVEARM
+
+End Sub

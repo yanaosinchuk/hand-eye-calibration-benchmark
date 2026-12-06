@@ -1,0 +1,18 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	DIM caoCtrl as OBJECT
+	DIM caoCAM206 as OBJECT
+	DIM caoCAM207 as OBJECT
+	'Connect OpenCV Provider 
+	caoCtrl = cao.AddController("OCV", "CaoProv.OpenCV", "", "")
+	'Connect Image
+	caoCAM206 = caoCtrl.AddFile("CAM206", "ID=206")
+	caoCAM207 = caoCtrl.AddFile("CAM207", "ID=207")
+	caoCAM206.ExtExecSoftTrigger 206
+	caoCAM206.ExtRefreshImage 206
+	caoCAM206.FindChessboardCorners 16, 11, 1
+	caoCAM207.ExtExecSoftTrigger 207
+	caoCAM207.ExtRefreshImage 207
+	caoCAM207.FindChessboardCorners 16, 11, 1
+End Sub

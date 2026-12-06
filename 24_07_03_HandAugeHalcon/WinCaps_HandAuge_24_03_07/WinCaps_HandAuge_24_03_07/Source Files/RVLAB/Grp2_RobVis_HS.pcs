@@ -1,0 +1,7 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	Takearm Keep = 0
+	
+	
+End Sub

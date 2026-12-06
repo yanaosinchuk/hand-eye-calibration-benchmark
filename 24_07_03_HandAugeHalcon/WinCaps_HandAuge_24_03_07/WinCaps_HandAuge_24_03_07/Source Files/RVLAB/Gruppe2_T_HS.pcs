@@ -1,0 +1,62 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	Takearm Keep = 0
+	Dim myDist as INTEGER
+	defint delta = 1
+	defint q
+	DIM bin1(8) as POSITION
+	bin1(0) = (0,0,delta,180,0,180,5)
+	bin1(1) = (60,0,delta,180,0,180,5)
+	bin1(2) = (120,0,delta,180,0,180,5)
+	bin1(3) = (180,0,delta,180,0,180,5)
+	bin1(4) = (0,60,delta,180,0,180,5)
+	bin1(5) = (60,60,delta,180,0,180,5)
+	bin1(6) = (120,60,delta,180,0,180,5)
+	bin1(7) = (180,60,delta,180,0,180,5)
+
+	myDist = 50
+	run OpenGripper
+	ChangeTool 2
+	ChangeWork 1
+	Speed 100
+
+	for q = 0 to 7
+		call pickIt(bin1(q),myDist,1)
+		call placeIt(bin1(7-q),myDist,2)
+	next q
+
+	for q = 0 to 7
+		call pickIt(bin1(q),myDist,2)
+		call placeIt(bin1(q),myDist,1)
+	next q
+
+	Givearm
+End Sub
+
+sub placeIt(myPos as Position, myDist as INTEGER, myWork as Integer)
+	if myWork == 2 then
+		ChangeWork 2
+	else 
+		ChangeWork 1
+	end if
+
+	Approach P,myPos,myDist
+	Move L,myPos
+	Run OpenGripper
+	Depart L,myDist
+end sub
+
+sub pickIt(myPos as Position, myDist as INTEGER, myWork as Integer)
+	if myWork == 2 then
+		ChangeWork 2
+	else 
+		ChangeWork 1
+	end if
+
+	Approach P,myPos,myDist
+	Run OpenGripper
+	Move L,myPos
+	Run CloseGripper
+	Depart L,myDist
+end sub

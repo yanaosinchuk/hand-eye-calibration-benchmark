@@ -1,0 +1,56 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	defint delta = 1
+	defint q
+	DIM bin1(8) as POSITION
+	bin1(0) = (0,0,delta,180,0,180,5)
+	bin1(1) = (60,0,delta,180,0,180,5)
+	bin1(2) = (120,0,delta,180,0,180,5)
+	bin1(3) = (180,0,delta,180,0,180,5)
+	bin1(4) = (0,60,delta,180,0,180,5)
+	bin1(5) = (60,60,delta,180,0,180,5)
+	bin1(6) = (120,60,delta,180,0,180,5)
+	bin1(7) = (180,60,delta,180,0,180,5)
+	
+	Takearm Keep = 0
+
+	ChangeTool 1
+	Run OpenGripper
+	
+	for q = 0 to 7
+		call takePiece(bin1(q),1)
+		call placePiece(bin1(q),2)
+	next q
+
+	for q = 0 to 7
+		call takePiece(bin1(q),2)
+		call placePiece(bin1(q),1)
+	next q
+	givearm
+	
+End Sub
+
+sub takePiece(pPos as POSITION, palNr as INTEGER)
+	if palNr == 1 then
+		changework 1
+	else 
+		changework 2
+	end if
+	Approach L, pPos, 40
+	Move L, pPos
+	Run closeGripper
+	Depart L, 40
+end sub
+
+sub placePiece(pPos as POSITION, palNr as INTEGER)
+	if palNr == 1 then
+		changework 1
+	else 
+		changework 2
+	end if
+	Approach L, pPos, 40
+	Move L, pPos
+	Run openGripper
+	Depart L, 40
+end sub

@@ -1,0 +1,48 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	takearm
+	defpos pos1, pos2, pos3, pos4
+	defint k
+	pos1 = P(0,0,0,0,180,0,5) 'Koordinatenursprung
+	pos2 = P(120,0,0,0,180,0,5) 'Punkt auf X Achse
+	pos3 = P(0,90,0,0,180,0,5) 'Punkt auf Y Achse
+	pos4 = P(90,90,0,180,0,5) 'Punkt in Diagonale
+	'Tool Verschiebung Z 22,13
+CHANGETOOL 1
+CHANGEWORK 1
+	call OpenGripper
+	approach L, pos1, 50
+
+	For k = 0 TO 10 
+		move P, pos1
+		call CloseGripper
+		depart L, @P 50
+
+		approach L, pos2, 50
+		move L, pos2
+		call OpenGripper
+		depart L, @P 50
+		
+		move L, pos2
+		call CloseGripper
+		depart L, @P 50
+		
+		approach L, pos1, 50
+		move L, pos1
+		call OpenGripper
+		depart L, @P 50
+	next k
+
+	Givearm
+
+End Sub
+
+Sub CloseGripper
+	IO[64] = 0
+	IO[65] = 1
+End Sub
+Sub OpenGripper
+	IO[64] = 1
+	IO[65] = 0
+End Sub

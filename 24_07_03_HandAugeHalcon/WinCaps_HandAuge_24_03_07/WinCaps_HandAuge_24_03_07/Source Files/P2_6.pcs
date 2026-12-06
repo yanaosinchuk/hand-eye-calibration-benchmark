@@ -1,0 +1,34 @@
+'!TITLE "Denso robot program"
+
+Sub Main
+	Dim iii As Integer
+	Takearm Keep = 0
+	Speed 100
+	Move L, P0
+
+	Run OpenGripper
+
+	Approach L, P4, 40
+	
+for iii = 0 To 10 Step 1
+	Move L, P4
+	Run closeGripper
+	Depart L, 40
+
+	Approach L, P5, 40
+	Move L, P5
+	Run openGripper	
+	Depart L, 40
+
+	Move L, P5
+	Run closeGripper
+	Depart L, 40
+
+	Approach L, P4, 40
+	Move L, P4
+	Run openGripper
+	Depart L, 40
+Next
+	
+	
+End Sub

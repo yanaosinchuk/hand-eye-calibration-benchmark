@@ -1,0 +1,14 @@
+03.07.24  Neue Aufnahmen zur Hand-Auge Kalibrierung,für Halcon und OpenCV, mit Balluf-Kamera
+Objektiv: Fujinon 12 mm. Leichte Vignettierung, aber gut nutzbar
+
+Aufgenommene Bilder in P40-59.
+Achtung: beim geraden Weg von P56 nach 57 streift der Roboter die Rückwand!
+
+Matlab-File im Ordner zeigt korrekte Umrechnung der Euler-Winkel in die Rotationsmatrix, Überprüfung
+durch Vergleich mit der Transformation aus den Denso-Transformationen:
+
+ox, oy, oz = "orientation-vector" => y-Achse des Toolkoordinatensystems
+ax, ay, az = "approach-vector" => z-Achse des Toolkoordinatensystems
+
+In der gegebenen Konfiguration passt das. ToDo: Test mit OpenCV Hand-Auge Routine und mit Halcon.
+

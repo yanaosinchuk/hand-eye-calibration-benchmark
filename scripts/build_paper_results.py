@@ -84,6 +84,14 @@ def replay_statistics():
 
 
 def write_table(name, caption, label, headers, rows, alignment, long=False):
+    # Keep data provenance in every generated caption when tables are rebuilt.
+    controlled = name.startswith(("poses_", "pixels_")) or name in {
+        "failure_totals.tex", "axis_tails.tex"
+    }
+    source = "experimentcode" if controlled else "laboratoryrun"
+    if name == "june_corrections.tex":
+        source = "laboratoryarchive,laboratoryrun"
+    caption += rf" Source: author's analysis of recorded data. \protect\cite{{{source}}}."
     width = " & ".join(headers) + r" \\"
     if long:
         lines = [r"\begingroup\footnotesize\setlength{\tabcolsep}{2pt}",

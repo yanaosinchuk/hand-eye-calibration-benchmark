@@ -120,7 +120,7 @@ I would also like to express my deep gratitude to Prof. Dr. Neser for his creati
 \clearpage
 \section{Introduction}\label{sec:introduction}
 \subsection{Motivation}
-The guiding analogy of this thesis is that hearing is not the same as listening, just as capturing an image is not the same as understanding what it shows. In \emph{Vision}, David Marr describes seeing as \enquote{to know what is where by looking}. \cite{marr2010} For a robot, the question of where an object is has a practical consequence: its location must be expressed in coordinates that the robot can use to plan and execute a movement. This requires a geometric connection between the camera's observations and the robot's description of space.
+The guiding analogy of this thesis is that hearing is not the same as listening, just as capturing an image is not the same as understanding what it shows. In \emph{Vision}, David Marr describes seeing as \enquote{to know what is where by looking}. \cite[p.~3]{marr2010} For a robot, the question of where an object is has a practical consequence: its location must be expressed in coordinates that the robot can use to plan and execute a movement. This requires a geometric connection between the camera's observations and the robot's description of space.
 
 A robot and a camera describe the same physical world using different coordinate systems. The robot controller reports the position and orientation of the end effector relative to the robot base. A camera observes image features and, when a target of known geometry is visible, can estimate the target's position and orientation relative to the camera. Hand--eye calibration connects these descriptions. In the eye-to-hand arrangement investigated here, the camera is fixed relative to the base and the target is attached to the robot's tool frame. The classical equation $AX=XB$ expresses compatible relative motions and an unknown fixed transformation. \cite{tsai,halconde,wenhardtde}
 
@@ -138,7 +138,7 @@ The completed work addresses the question using controlled pose and pixel simula
 \subsection{Scope and Contribution}
 The contribution is a reproducible comparison that links a focused account of the five solver formulations to their implemented observation models and experimental results. All methods receive the same observations within each trial. Camera intrinsic calibration and image-based target-pose estimation are treated as documented upstream stages of the laboratory prediction chain. \cite{experimentcode,halconde}
 
-Accuracy is assessed through agreement with a known or independently measured reference. Consistency describes agreement with additional observations. Repeatability concerns variation under specified repeated-acquisition conditions. Synthetic data provide a known numerical reference; the available laboratory archive supports held-out consistency evaluation but contains no independently surveyed camera pose. No solver is assumed to be universally superior. \cite{eauncertainty,experimentcode}
+Accuracy is assessed through agreement with a known or independently measured reference. Consistency describes agreement with additional observations. Repeatability concerns precision under specified repeated-acquisition conditions; the terminology follows VIM entries 2.13, 2.15, 2.20 and 2.21. Consistency is used here as an operational description of held-out agreement, rather than as a separate VIM accuracy measure. Synthetic data provide a known numerical reference; the available laboratory archive supports held-out consistency evaluation but contains no independently surveyed camera pose. No solver is assumed to be universally superior. \cite{vim2012,eauncertainty,experimentcode}
 
 \subsection{Structure and Reading Guide}
 Section~\ref{sec:methods} provides the theoretical framework for the five methods. Sections~\ref{sec:simulation} and~\ref{sec:laboratory} describe the synthetic models, laboratory processing and validation. Section~\ref{sec:results} presents the results, followed by the conclusions in Section~\ref{sec:conclusion}. The appendices contain the implementation inventory, complete numerical summaries, data corrections and reproduction commands.
@@ -148,7 +148,8 @@ Section~\ref{sec:methods} provides the theoretical framework for the five method
 All five methods in this chapter estimate the same fixed rigid transformation from the same paired robot and camera observations. They differ in how they represent the unknown and turn the calibration equation into a numerical problem. The account follows the implementations in OpenCV 4.12.0, since a method name alone does not specify every implementation detail. \cite{opencv,opencvsource}
 
 \subsection{The common equation and its two parts}\label{sec:common-problem}
-For each pair of acquisition poses, the known transformations $A_\ell$ and $B_\ell$ describe corresponding relative motions. The index $\ell=1,\ldots,m$ enumerates these motion pairs, rather than individual images. The unknown $X$ is constant across the whole dataset:
+For each pair of acquisition poses, the known transformations $A_\ell$ and $B_\ell$ describe corresponding relative motions. The index $\ell=1,\ldots,m$ enumerates these motion pairs, rather than individual images. The unknown $X$ is constant across the whole dataset. The following block equations use this thesis's notation for the classical hand--eye formulation. \cite{tsai,horaud,opencv}
+
 \begin{equation}\label{eq:axxb}
 A_\ell X=XB_\ell,\qquad \ell=1,\ldots,m.
 \end{equation}
@@ -192,6 +193,8 @@ e(\widehat R_X)=\begin{pmatrix}\widehat R_Xt_{B_1}-t_{A_1}\\\vdots\\\widehat R_X
 OpenCV solves this linear least-squares problem by singular value decomposition (SVD). Its unique determination requires enough independent motion information; many measurements of essentially the same rotation axis do not supply the same information as diverse axes. With noisy observations, an exact common solution of~\eqref{eq:axxb} generally need not exist. The five methods then fit different algebraic residuals, so solving the same calibration problem does not imply returning identical estimates. \cite{opencv,opencvsource}
 
 \subsection{Tsai--Lenz}
+The derivation below is adapted to the notation of this thesis from the original method and the OpenCV 4.12.0 implementation; implementation-specific choices are identified explicitly. \cite{tsai,opencvsource}
+
 Tsai--Lenz rewrites the rotation part~\eqref{eq:axxb-rotation} using unit quaternions. A quaternion $q=(q_0,q_v)$ represents a rotation by angle $\theta$ about unit axis $n$ through $q_0=\cos(\theta/2)$ and $q_v=\sin(\theta/2)n$. It has four components with $q_0^2+q_v^\top q_v=1$; $q$ and $-q$ represent the same rotation. In quaternion notation, the rotation equation becomes
 \begin{equation}\label{eq:quaternion-handeye}
 q_{A_\ell}\star q_X=q_X\star q_{B_\ell},
@@ -218,6 +221,8 @@ Finally, $\widehat R_X=R(\widehat q_X)$ is inserted into~\eqref{eq:translation-f
 The quotient defining $u$ is singular when the unknown hand--eye rotation is exactly $180^\circ$, since then $q_{X,0}=0$. OpenCV also filters the \emph{input relative motions}: it rejects a pair when either scaled vector norm $\|P_{A_\ell}\|$ or $\|P_{B_\ell}\|$ is below 0.3 or above 1.7. These limits correspond to principal relative angles of approximately $17.3^\circ$ and $116.4^\circ$. Only retained pairs enter the rotation and translation fits. With fewer than two retained pairs, the routine logs a failure and can return its initial identity output. This filtering is relevant to the narrow-orientation experiment. \cite{tsai,opencvsource}
 
 \subsection{Park--Martin}
+The derivation below is adapted to the notation of this thesis from the original method and the OpenCV 4.12.0 implementation; implementation-specific choices are identified explicitly. \cite{park,opencvsource}
+
 Park--Martin starts from the same rotation equation~\eqref{eq:axxb-rotation}, rearranged as $R_{A_\ell}=R_XR_{B_\ell}R_X^\top$. It represents each known relative rotation by its rotation vector: the direction is the rotation axis and the length is the angle in radians. Equivalently, $a_\ell=(\log R_{A_\ell})^\vee$ and $b_\ell=(\log R_{B_\ell})^\vee$, where $\vee$ extracts the vector from a skew-symmetric matrix. Under compatible logarithm choices, the conjugacy relation becomes
 \begin{equation}\label{eq:park}
 a_\ell=R_Xb_\ell.
@@ -234,6 +239,8 @@ The inverse square root is evaluated through an eigendecomposition. Translation 
 Very small eigenvalues make the inverse-square-root calculation unstable. The OpenCV routine does not add a determinant correction to this rotation formula, so its returned matrix must still be checked for a proper rotation. This implementation detail matters when observations are noisy or the motion geometry is poorly conditioned. \cite{park,opencvsource}
 
 \subsection{Horaud--Dornaika}
+The derivation below is adapted to the notation of this thesis from the original method and the OpenCV 4.12.0 implementation; implementation-specific choices are identified explicitly. \cite{horaud,opencvsource}
+
 Horaud--Dornaika uses the quaternion form~\eqref{eq:quaternion-handeye} of the same rotation equation, but keeps all four components of $q_X$ instead of dividing by its scalar component. Quaternion multiplication can be written as ordinary matrix multiplication. For $q=(q_0,q_v)$, define
 \begin{equation}\label{eq:quaternion-matrices}
 \begin{aligned}
@@ -255,6 +262,8 @@ The unit eigenvector of the symmetric $4\times4$ matrix $N$ associated with its 
 The essential distinction from Tsai--Lenz is therefore a four-component unit-quaternion eigenproblem instead of a three-component quaternion quotient. It avoids division by $q_{X,0}$; consistent input quaternion signs and informative rotations remain important. OpenCV chooses nonnegative scalar parts for the input quaternions. This comparison concerns its separable routine, rather than all nonlinear procedures discussed in the original paper. \cite{horaud,opencvsource}
 
 \subsection{Andreff--Horaud--Espiau}
+The derivation below is adapted to the notation of this thesis from the original method and the OpenCV 4.12.0 implementation; implementation-specific choices are identified explicitly. \cite{andreff,opencvsource}
+
 Andreff--Horaud--Espiau uses both~\eqref{eq:axxb-rotation} and~\eqref{eq:axxb-translation} in one linear system. Its intermediate unknown contains the nine entries of $R_X$ and the three entries of $t_X$. Let $r=\operatorname{rvec}(R_X)$ list the rotation entries row by row. For row-wise vectorisation, $\operatorname{rvec}(PRQ)=(P\otimes Q^\top)\operatorname{rvec}(R)$, where $\otimes$ is the Kronecker product.
 
 Rearranging the rotation equation to $R_{A_\ell}R_XR_{B_\ell}^\top=R_X$ and vectorising gives $(I_9-R_{A_\ell}\otimes R_{B_\ell})r=0$. The translation equation can be written as $R_Xt_{B_\ell}+(I_3-R_{A_\ell})t_X=t_{A_\ell}$. Combining these two statements yields the block used by OpenCV:
@@ -272,6 +281,8 @@ The upper nine rows encode the rotation equation; the lower three encode the tra
 With noise, this raw matrix need not satisfy $R^\top R=I_3$ and $\det R=1$. OpenCV first applies determinant scaling and then an SVD projection with reflection correction to obtain a proper rotation. It retains the translation from the joint linear solve; it does not refit translation after normalising rotation. Rotation residuals are dimensionless and translation residuals carry length units, so changing the length unit changes their relative weighting in noisy data. All experiments here use millimetres. These operations still produce an estimate of the same $X$ in~\eqref{eq:axxb}; the difference is that rotation and translation influence one joint fit. \cite{andreff,opencvsource}
 
 \subsection{Daniilidis}
+The derivation below is adapted to the notation of this thesis from the original method and the OpenCV 4.12.0 implementation; implementation-specific choices are identified explicitly. \cite{daniilidis,opencvsource}
+
 Daniilidis also treats rotation and translation together, representing an entire rigid transformation by a dual quaternion. It combines a rotation quaternion $q$ with a second quaternion $d$ that encodes translation relative to that rotation:
 \begin{equation}\label{eq:dual}
 \begin{gathered}
@@ -309,7 +320,7 @@ where $q^*=(q_0,-q_v)$ is quaternion conjugation and $\operatorname{vec}$ takes 
 Every route ends with a matrix $\widehat X=\left(\begin{smallmatrix}\widehat R_X&\widehat t_X\\0^\top&1\end{smallmatrix}\right)$ intended to satisfy the same family of equations $A_\ell\widehat X\approx\widehat XB_\ell$. Table~\ref{tab:method-routes} summarises the intermediate problems. With exact, sufficiently informative observations and valid numerical recovery, the formulations describe the same calibration transformation. With noise, their different residuals, constraints, filtering and normalisation steps can yield different estimates. In particular, the five methods are not five implementations of one identical least-squares objective. \cite{opencv,opencvsource}
 
 \begin{table}[!htbp]\centering\small
-\caption{Five numerical routes to the same unknown transformation $X$.}\label{tab:method-routes}
+\caption{Five numerical routes to the same unknown transformation $X$. Author's comparison of the original methods and their OpenCV implementations. \protect\cite{tsai,park,horaud,andreff,daniilidis,opencvsource}}\label{tab:method-routes}
 \begin{tabular}{p{0.20\linewidth}p{0.40\linewidth}p{0.25\linewidth}}\toprule
 Method & Form of the shared equation & Recovery of $t_X$\\\midrule
 Tsai--Lenz & Rotation equation as a three-component quaternion-vector system & Linear fit after $R_X$\\
@@ -358,7 +369,7 @@ A physical pixel pitch and a physical focal length are not inputs to this camera
 
 The pose counts are 8, 16 and 32. Camera-side target origins are sampled uniformly from $[-95,95]\times[-75,75]\times[620,800]$ mm. Rotation-vector components are sampled from zero-mean normal distributions with standard deviations listed in Table~\ref{tab:profiles}; these are distribution scales, not angle limits. \cite{experimentcode}
 \begin{table}[!htbp]\centering\small
-\caption{Generic orientation profiles: per-component rotation-vector standard deviations in degrees.}\label{tab:profiles}
+\caption{Generic orientation profiles: per-component rotation-vector standard deviations in degrees. Source: author's simulation configuration. \protect\cite{experimentcode}}\label{tab:profiles}
 \begin{tabular}{lrrr}\toprule
 Profile & $x$ & $y$ & $z$\\\midrule
 Diverse & 22 & 22 & 22\\
@@ -378,7 +389,7 @@ Rotation and position perturbations are expressed in the destination frame. This
 In the pixel model, \code{cv2.projectPoints} projects all 35 ideal points through $K$. The code checks that their camera-frame depths are positive and their ideal image coordinates satisfy $0\leq u<4096$, $0\leq v<3000$. Independent normal pixel noise is then added, and \code{cv2.solvePnP} with the iterative flag recovers a target-to-camera pose. The visibility check precedes the added pixel noise; it does not recheck the noisy coordinates. Robot poses are perturbed as in the pose model. Even the exact pixel condition includes numerical PnP estimation. \cite{opencv,experimentcode}
 
 \begin{table}[!htbp]\centering\small
-\caption{Per-component standard deviations. The generic pose model applies the spatial scales independently to robot and target poses. The pixel model and trajectory replay apply them to the robot pose and use the image-noise column for the target observation.}\label{tab:noise}
+\caption{Per-component standard deviations. The generic pose model applies the spatial scales independently to robot and target poses. The pixel model and trajectory replay apply them to the robot pose and use the image-noise column for the target observation. Source: author's experiment configuration. \protect\cite{experimentcode,laboratoryrun}}\label{tab:noise}
 \begin{tabular}{lrrr}\toprule
 Level & Rotation ($^\circ$) & Position (mm) & Image coordinate (px)\\\midrule
 Exact & 0 & 0 & 0\\
@@ -388,7 +399,7 @@ High & 0.5 & 2 & 1\\\bottomrule
 \end{table}
 
 \subsection{Paired trials, solver validity and metrics}
-Each condition uses 100 trials and seed 42. \code{SeedSequence([seed, trial])} creates the random generator. Each generic trial draws a full 32-pose pool, so the shorter pose sets are prefixes of the longer sets. The same standardised random draws are reused across profiles and noise levels, and every method receives exactly the same observations within a condition. The two generic models each contain $3\times3\times3\times100\times5=13\,500$ method attempts and 135 condition-summary rows. The numerical environment is Python 3.12, NumPy 2.2.6 and OpenCV 4.12.0. \cite{experimentcode}
+Each condition uses 100 trials and seed 42. \code{SeedSequence([seed, trial])} creates the random generator from a sequence of integer seeds, following NumPy's documented seeding interface. \cite{numpyrandom} Each generic trial draws a full 32-pose pool, so the shorter pose sets are prefixes of the longer sets. The same standardised random draws are reused across profiles and noise levels, and every method receives exactly the same observations within a condition. The two generic models each contain $3\times3\times3\times100\times5=13\,500$ method attempts and 135 condition-summary rows. The numerical environment is Python 3.12, NumPy 2.2.6 and OpenCV 4.12.0. \cite{experimentcode}
 
 The solver wrapper checks finite values, $R^\top R\approx I$ and $\det R\approx1$, using NumPy comparisons with absolute tolerance $10^{-6}$ and their default relative tolerances. It rejects an exactly identity rotation with zero translation, because this known synthetic rig has a nonidentity truth and OpenCV can return that initial value after a logged failure. The check is specific to this experiment; identity is not an invalid pose in general. Exceptions in the method-estimation loop are recorded, rather than replaced with an apparently successful estimate. Upstream observation-generation exceptions are outside that loop. \cite{opencvsource,experimentcode}
 
@@ -411,13 +422,13 @@ where $\mathcal V$ contains the accepted estimates. A mean reacts to the magnitu
 
 \clearpage
 \section{Laboratory Processing and Trajectory Replay}\label{sec:laboratory}
-Rodney Brooks insisted on testing systems with real sensing and action, warning: \enquote{Anything less provides a candidate with which we can delude ourselves.} \cite[Sec.~1]{brooks1991} The warning is a useful counterweight to an attractive simulation plot. Here the synthetic tests make errors measurable against a known reference, while held-out photographs ask whether the complete calibration chain explains observations outside its training set.
+Rodney Brooks insisted on testing systems with real sensing and action, warning: \enquote{Anything less provides a candidate with which we can delude ourselves.} \cite[p.~139, Sec.~1]{brooks1991} The warning is a useful counterweight to an attractive simulation plot. Here the synthetic tests make errors measurable against a known reference, while held-out photographs ask whether the complete calibration chain explains observations outside its training set.
 
 \subsection{Archive, hardware records and data audit}
 The supplied \code{Data4Osinchuk.zip} contains June and July 2024 acquisitions, robot pose tables, acquisition journals, a MATLAB orientation-conversion example and robot project files. The present paired-image analysis uses the 21 June checkerboard series and the 3 July OpenCV checkerboard series. The second June folder duplicates the images and pose table. The 9 July journal describes another setup but supplies no corresponding image series in this archive. \cite{laboratoryarchive}
 
 \begin{table}[!htbp]\centering\small
-\caption{Hardware information supported by the acquisition journals and the image files.}\label{tab:hardware}
+\caption{Hardware information supported by the acquisition journals and the image files supplied by Prof.\ Dr.\ Stephan Neser. Source: laboratory records. \protect\cite{laboratoryarchive}}\label{tab:hardware}
 \begin{tabular}{p{0.25\linewidth}p{0.31\linewidth}p{0.31\linewidth}}\toprule
 Item & June & 3 July\\\midrule
 Camera record & IDS, described as green & Balluff\\
@@ -439,16 +450,16 @@ The shared geometry is $G_iM=YC_i$: the tool pose $G_i$ and mount $M$ locate the
 \subsection{Feature detection, camera fit and target pose}
 The implemented laboratory model assumes $11\times8=88$ inner corners at 12 mm spacing. These are configuration inputs, not quantities inferred automatically by calibration. The pattern count and physical spacing must be confirmed against the actual target; an incorrect spacing changes the translation scale even if image reprojection errors are small. Each grayscale image is reduced to approximately one third of its original dimensions for \code{findChessboardCorners}. Detected coordinates are scaled separately in the horizontal and vertical directions back to the original image, then refined with \code{cornerSubPix} on the full-resolution image. The pose identifier determines the photograph/robot correspondence. Missing checkerboard detection currently raises an exception. \cite{experimentcode,opencv}
 
-Robot translations are used in millimetres and robot angles in degrees are converted to $R_zR_yR_x$, following the supplied MATLAB file. \code{calibrateCamera} fits $K$, five distortion coefficients and per-image target poses from the selected views. \code{solvePnP} estimates the target pose in a further image with these intrinsics and distortion held fixed. This intrinsic calibration stage is separate from the hand--eye solver. \cite{laboratoryarchive,opencv}
+Robot translations are used in millimetres and robot angles in degrees are converted to $R_zR_yR_x$, following the supplied MATLAB file. The planar-target intrinsic-calibration approach is described by Zhang; the implemented camera and distortion models and fitting interface are documented by OpenCV. \cite{zhang2000,opencv} \code{calibrateCamera} fits $K$, five distortion coefficients and per-image target poses from the selected views. \code{solvePnP} estimates the target pose in a further image with these intrinsics and distortion held fixed. This intrinsic calibration stage is separate from the hand--eye solver. \cite{laboratoryarchive,opencv}
 
-A full 18-view July fit gives $f_x=3750.4753$ px, $f_y=3753.0608$ px, $c_x=2084.7054$ px and $c_y=1499.0962$ px. Its distortion coefficients are approximately $(-0.09279,0.24399,0.001827,0.0003435,-0.02623)$. Its training reprojection RMS is 0.1340 px. These values parameterise the nominal replay only; the held-out evaluation below refits the intrinsic model within every training fold. The unrounded values and nominal transforms are recorded in \path{results/laboratory_2026-11-30/geometry_metadata.json}. \cite{experimentcode}
+A full 18-view July fit gives $f_x=3750.4753$ px, $f_y=3753.0608$ px, $c_x=2084.7054$ px and $c_y=1499.0962$ px. Its distortion coefficients are approximately $(-0.09279,0.24399,0.001827,0.0003435,-0.02623)$. Its training reprojection RMS is 0.1340 px. These values parameterise the nominal replay only; the held-out evaluation below refits the intrinsic model within every training fold. The unrounded values and nominal transforms are recorded in \path{results/laboratory_2026-11-30/geometry_metadata.json}. \cite{laboratoryrun}
 
 \subsection{Fixed-mount estimate and held-out prediction}\label{sec:held-out}
 For a camera estimate $\widehat Y$, each training observation implies a target-to-TCP mount
 \begin{equation}\label{eq:mount}
 M_i=G_i^{-1}\widehat Y C_i.
 \end{equation}
-Translations are averaged arithmetically. If the mean rotation is $\overline R=U\Sigma V^\top$, the code uses $U\operatorname{diag}(1,1,\det(UV^\top))V^\top$ for its proper-rotation projection. This defines the experiment's mount reference; it is not an additional optimisation of the hand--eye algorithm. \cite{experimentcode,opencvsource}
+Translations are averaged arithmetically. If the mean rotation is $\overline R=U\Sigma V^\top$, the code uses $U\operatorname{diag}(1,1,\det(UV^\top))V^\top$ for its proper-rotation projection. This defines the experiment's mount reference; it is not an additional optimisation of the hand--eye algorithm. \cite{experimentcode}
 
 For every held-out image $i$, the intrinsic matrix, distortion, hand--eye transform and mount are fitted using the other views of the same series. There are 14 training images per June fold and 17 per July fold. The held-out robot pose predicts $\widehat C_i=\widehat Y^{-1}G_i\widehat M$. A PnP pose from the held-out feature coordinates, with training-only intrinsics, supplies a pose-space comparison. Image prediction is evaluated by
 \begin{equation}\label{eq:pixelrmse}
@@ -488,7 +499,7 @@ The Tsai failures are concentrated in the narrow profile and are consistent with
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{controlled_sensitivity.pdf}
-\caption{Median translation error for the high-noise controlled experiments. All panels use logarithmic vertical axes; columns distinguish the pose and pixel models, and rows distinguish orientation profiles. Pose counts are 8, 16 and 32; each point summarises 100 attempts with errors aggregated over valid estimates.}
+\caption{Median translation error for the high-noise controlled experiments. All panels use logarithmic vertical axes; columns distinguish the pose and pixel models, and rows distinguish orientation profiles. Pose counts are 8, 16 and 32; each point summarises 100 attempts with errors aggregated over valid estimates. Source: author's plot of recorded controlled experiments. \protect\cite{experimentcode}}
 \label{fig:controlled}
 \end{figure}
 
@@ -508,7 +519,7 @@ Table~\ref{tab:replay-low} shows the familiar low-noise result at 20 poses. Dani
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{comparison.pdf}
-\caption{Top and middle: low-noise trajectory-replay medians versus acquisition count. Bottom: median held-out pixel RMSE for the June and July series. Image-validation scores and synthetic pose errors have different reference meanings.}
+\caption{Top and middle: low-noise trajectory-replay medians versus acquisition count. Bottom: median held-out pixel RMSE for the June and July series. Image-validation scores and synthetic pose errors have different reference meanings. Source: author's plot of recorded laboratory and replay results. \protect\cite{laboratoryrun}}
 \label{fig:comparison}
 \end{figure}
 
@@ -522,7 +533,7 @@ The explanation is visible in the individual records. Four of the 100 high-noise
 
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{replay_tail_risk.pdf}
-\caption{High-noise replay: medians and arithmetic means of the same 100 trials per method and pose count. Both panels share a logarithmic error scale. Finite extreme Daniilidis estimates are retained, so its mean is much larger than its median.}
+\caption{High-noise replay: medians and arithmetic means of the same 100 trials per method and pose count. Both panels share a logarithmic error scale. Finite extreme Daniilidis estimates are retained, so its mean is much larger than its median. Source: author's plot of the supplied replay records. \protect\cite{laboratoryrun}}
 \label{fig:replay-tails}
 \end{figure}
 
@@ -581,7 +592,7 @@ The next steps are consequently concrete: confirm the target geometry and contro
 The inventory describes the source revision used for the recorded runs. Public helper functions and command-line entry points are included so that the computational sequence can be traced without adding general matrix-algebra exposition. \cite{experimentcode}
 \small
 \begin{longtable}{p{0.34\linewidth}p{0.59\linewidth}}
-\caption{Functions in \code{benchmark.py}.}\label{tab:benchmark-functions}\\
+\caption{Functions in \code{benchmark.py}. Source: experiment source code. \protect\cite{experimentcode}}\label{tab:benchmark-functions}\\
 \toprule Function & Role\\\midrule\endfirsthead
 \toprule Function & Role\\\midrule\endhead
 \bottomrule\endfoot
@@ -598,7 +609,7 @@ The inventory describes the source revision used for the recorded runs. Public h
 Command-line entry & Reads seed, trials, model and output folder; checks positive trial count and nonnegative seed.\\
 \end{longtable}
 \begin{longtable}{p{0.34\linewidth}p{0.59\linewidth}}
-\caption{Functions in \code{laboratory.py} and \code{circle_diagnostic.py}.}\label{tab:laboratory-functions}\\
+\caption{Functions in \code{laboratory.py} and \code{circle_diagnostic.py}. Source: experiment source code. \protect\cite{experimentcode}}\label{tab:laboratory-functions}\\
 \toprule Function & Role\\\midrule\endfirsthead
 \toprule Function & Role\\\midrule\endhead
 \bottomrule\endfoot
